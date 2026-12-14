@@ -1,14 +1,14 @@
 {
   "video_id": "PT_015",
   "context": "pitching",
-  "base_score_phi0": 77.91,
+  "base_score_phi0": 76.48,
   "predicted_scores": {
-    "eye_contact_score": 90.49,
-    "head_posture_score": 93.71,
-    "facial_expression_score": 80.33,
-    "speech_rate_score": 73.57,
-    "filler_control_score": 77.54,
-    "overall_score": 82.9
+    "eye_contact_score": 89.65,
+    "head_posture_score": 91.71,
+    "facial_expression_score": 78.85,
+    "speech_rate_score": 72.64,
+    "filler_control_score": 76.76,
+    "overall_score": 81.92
   },
   "ground_truth_scores": {
     "eye_contact_score": 90.54,
@@ -22,64 +22,94 @@
     {
       "feature": "aud_05_filler_words_per_min",
       "feature_vi": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+      "description": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
       "value": 5.175,
-      "shap_impact": -1.66
+      "measured_value": 5.175,
+      "shap_impact": -1.53,
+      "impact": -1.53
     },
     {
-      "feature": "ctx_03_pitching",
-      "feature_vi": "ctx_03_pitching",
-      "value": 1.0,
-      "shap_impact": -0.68
+      "feature": "ctx_rel_wpm_abs_z",
+      "feature_vi": "Độ lệch tốc độ nói (WPM) so với chuẩn lý tưởng của bối cảnh",
+      "description": "Độ lệch tốc độ nói (WPM) so với chuẩn lý tưởng của bối cảnh",
+      "value": 1.919,
+      "measured_value": 1.919,
+      "shap_impact": -0.76,
+      "impact": -0.76
     },
     {
-      "feature": "aud_16_f0_p10_hz",
-      "feature_vi": "aud_16_f0_p10_hz",
-      "value": 103.896,
-      "shap_impact": -0.15
+      "feature": "aud_04_dead_air_ratio",
+      "feature_vi": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
+      "description": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
+      "value": 0.022,
+      "measured_value": 0.022,
+      "shap_impact": -0.21,
+      "impact": -0.21
     },
     {
-      "feature": "vis_10_smile_active_ratio",
-      "feature_vi": "Tần suất biểu cảm nụ cười tích cực (Action Unit AU12)",
+      "feature": "ctx_rel_smile_align",
+      "feature_vi": "Mức độ phù hợp biểu cảm nụ cười (AU12) với bối cảnh",
+      "description": "Mức độ phù hợp biểu cảm nụ cười (AU12) với bối cảnh",
       "value": 0.154,
-      "shap_impact": -0.11
+      "measured_value": 0.154,
+      "shap_impact": -0.17,
+      "impact": -0.17
     },
     {
-      "feature": "aud_52_subband_2_mean",
-      "feature_vi": "aud_52_subband_2_mean",
-      "value": -0.729,
-      "shap_impact": -0.08
+      "feature": "vis_01_face_presence_ratio",
+      "feature_vi": "Tỷ lệ thời lượng phát hiện khuôn mặt hợp lệ",
+      "description": "Tỷ lệ thời lượng phát hiện khuôn mặt hợp lệ",
+      "value": 0.848,
+      "measured_value": 0.848,
+      "shap_impact": -0.12,
+      "impact": -0.12
     }
   ],
   "top_strengths_shap": [
     {
-      "feature": "vis_02_eye_contact_ratio",
-      "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
-      "value": 0.744,
-      "shap_impact": 2.75
+      "feature": "ctx_rel_eye_delta",
+      "feature_vi": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "description": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "value": 0.224,
+      "measured_value": 0.224,
+      "shap_impact": 1.52,
+      "impact": 1.52
     },
     {
       "feature": "vis_17_posture_violation_ratio",
       "feature_vi": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "description": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
       "value": 0.051,
-      "shap_impact": 1.0
-    },
-    {
-      "feature": "vis_29_gaze_deviation_ratio",
-      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
-      "value": 0.154,
-      "shap_impact": 0.88
-    },
-    {
-      "feature": "vis_18_head_jitter_yaw",
-      "feature_vi": "vis_18_head_jitter_yaw",
-      "value": 2.069,
-      "shap_impact": 0.54
+      "measured_value": 0.051,
+      "shap_impact": 1.4,
+      "impact": 1.4
     },
     {
       "feature": "vis_15_head_deviation_mean",
       "feature_vi": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "description": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
       "value": 7.925,
-      "shap_impact": 0.42
+      "measured_value": 7.925,
+      "shap_impact": 1.34,
+      "impact": 1.34
+    },
+    {
+      "feature": "vis_29_gaze_deviation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "description": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "value": 0.154,
+      "measured_value": 0.154,
+      "shap_impact": 1.33,
+      "impact": 1.33
+    },
+    {
+      "feature": "vis_02_eye_contact_ratio",
+      "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "description": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "value": 0.744,
+      "measured_value": 0.744,
+      "shap_impact": 1.31,
+      "impact": 1.31
     }
   ]
 }

@@ -1,6 +1,123 @@
 {
-  "architecture": "CatBoost Multi-Criteria Regressor (123D Multimodal Vector)",
-  "num_features": 123,
+  "architecture": "Context-Aware Monotonic CatBoost Ensemble (5 Rubric Models + Context Matrix Weighting)",
+  "evaluation_note": "Đánh giá bằng GroupKFold/StratifiedGroupKFold theo speaker_group_id, augment chỉ trong tập Train của từng fold, cân bằng trọng số 3 bối cảnh, gắn monotone_constraints và hợp nhất overall_score + TreeSHAP theo ma trận bối cảnh.",
+  "num_features": 30,
+  "categorical_features": [
+    "presentation_context"
+  ],
+  "scoring_feature_columns": [
+    "presentation_context",
+    "ctx_01_do_an",
+    "ctx_02_hung_bien",
+    "ctx_03_pitching",
+    "vis_01_face_presence_ratio",
+    "vis_02_eye_contact_ratio",
+    "vis_15_head_deviation_mean",
+    "vis_16_head_deviation_std",
+    "vis_17_posture_violation_ratio",
+    "vis_18_head_jitter_yaw",
+    "vis_19_head_jitter_pitch",
+    "vis_29_gaze_deviation_ratio",
+    "vis_10_smile_active_ratio",
+    "vis_53_framing_sway_x_std",
+    "vis_55_facial_energy_index",
+    "aud_01_wpm_speech_rate",
+    "aud_02_articulation_rate_wpm",
+    "aud_03_pause_duration_ratio",
+    "aud_04_dead_air_ratio",
+    "aud_05_filler_words_per_min",
+    "aud_08_f0_std_hz",
+    "aud_18_f0_p50_hz",
+    "aud_21_f0_iqr_hz",
+    "aud_24_voiced_fraction",
+    "aud_31_rms_dynamic_range_db",
+    "aud_32_pause_count_per_min",
+    "ctx_rel_eye_delta",
+    "ctx_rel_wpm_abs_z",
+    "ctx_rel_smile_align",
+    "ctx_rel_f0_expressive"
+  ],
+  "core_feature_columns": [
+    "ctx_01_do_an",
+    "ctx_02_hung_bien",
+    "ctx_03_pitching",
+    "vis_01_face_presence_ratio",
+    "vis_02_eye_contact_ratio",
+    "vis_15_head_deviation_mean",
+    "vis_16_head_deviation_std",
+    "vis_17_posture_violation_ratio",
+    "vis_18_head_jitter_yaw",
+    "vis_19_head_jitter_pitch",
+    "vis_29_gaze_deviation_ratio",
+    "vis_10_smile_active_ratio",
+    "vis_53_framing_sway_x_std",
+    "vis_55_facial_energy_index",
+    "aud_01_wpm_speech_rate",
+    "aud_02_articulation_rate_wpm",
+    "aud_03_pause_duration_ratio",
+    "aud_04_dead_air_ratio",
+    "aud_05_filler_words_per_min",
+    "aud_08_f0_std_hz",
+    "aud_18_f0_p50_hz",
+    "aud_21_f0_iqr_hz",
+    "aud_24_voiced_fraction",
+    "aud_31_rms_dynamic_range_db",
+    "aud_32_pause_count_per_min"
+  ],
+  "context_interaction_columns": [
+    "ctx_rel_eye_delta",
+    "ctx_rel_wpm_abs_z",
+    "ctx_rel_smile_align",
+    "ctx_rel_f0_expressive"
+  ],
+  "context_weights_map": {
+    "do_an": [
+      0.25,
+      0.2,
+      0.1,
+      0.25,
+      0.2
+    ],
+    "hung_bien": [
+      0.2,
+      0.15,
+      0.2,
+      0.25,
+      0.2
+    ],
+    "pitching": [
+      0.25,
+      0.15,
+      0.25,
+      0.2,
+      0.15
+    ]
+  },
+  "monotone_constraints_map": {
+    "eye_contact_score": {
+      "vis_02_eye_contact_ratio": 1,
+      "ctx_rel_eye_delta": 1,
+      "vis_29_gaze_deviation_ratio": -1
+    },
+    "head_posture_score": {
+      "vis_17_posture_violation_ratio": -1,
+      "vis_15_head_deviation_mean": -1,
+      "vis_18_head_jitter_yaw": -1,
+      "vis_19_head_jitter_pitch": -1
+    },
+    "facial_expression_score": {
+      "ctx_rel_smile_align": 1,
+      "vis_55_facial_energy_index": 1
+    },
+    "speech_rate_score": {
+      "ctx_rel_wpm_abs_z": -1,
+      "aud_04_dead_air_ratio": -1,
+      "aud_08_f0_std_hz": 1
+    },
+    "filler_control_score": {
+      "aud_05_filler_words_per_min": -1
+    }
+  },
   "feature_columns_123d": [
     "ctx_01_do_an",
     "ctx_02_hung_bien",
@@ -134,50 +251,155 @@
     "filler_control_score",
     "overall_score"
   ],
+  "rubric_target_columns": [
+    "eye_contact_score",
+    "head_posture_score",
+    "facial_expression_score",
+    "speech_rate_score",
+    "filler_control_score"
+  ],
   "real_videos_count": 32,
-  "total_training_samples": 599,
+  "cv_real_videos_count": 31,
+  "unique_speaker_groups": 26,
+  "total_training_samples": 319,
+  "baseline_comparison_b0_to_b4": {
+    "B0_Median": {
+      "mae": 3.848,
+      "rmse": 4.475,
+      "r2": -0.1311,
+      "spearman_r": -0.2265,
+      "n_real_videos": 31,
+      "n_speaker_groups": 26
+    },
+    "B1_SRS_Rule": {
+      "mae": 0.0,
+      "rmse": 0.0,
+      "r2": 1.0,
+      "spearman_r": 1.0,
+      "n_real_videos": 31,
+      "n_speaker_groups": 26
+    },
+    "B2_Ridge_Core": {
+      "mae": 1.284,
+      "rmse": 1.669,
+      "r2": 0.8427,
+      "spearman_r": 0.9242,
+      "n_real_videos": 31,
+      "n_speaker_groups": 26
+    },
+    "B3_CatBoost_Core": {
+      "mae": 2.156,
+      "rmse": 2.576,
+      "r2": 0.6253,
+      "spearman_r": 0.8012,
+      "n_real_videos": 31,
+      "n_speaker_groups": 26
+    },
+    "B4_CatBoost_123D": {
+      "mae": 2.436,
+      "rmse": 2.999,
+      "r2": 0.492,
+      "spearman_r": 0.7637,
+      "n_real_videos": 31,
+      "n_speaker_groups": 26
+    },
+    "B5_CatBoost_ContextAware_Weighted": {
+      "mae": 1.644,
+      "rmse": 2.112,
+      "r2": 0.7481,
+      "spearman_r": 0.952,
+      "n_real_videos": 31,
+      "n_speaker_groups": 26
+    }
+  },
   "metrics_5fold_cv": {
     "eye_contact_score": {
       "model_file": "catboost_eye_contact_score.cbm",
-      "cv5_rmse": 0.903,
-      "cv5_mae": 0.541,
-      "cv5_r2": 0.9895,
-      "train_time_sec": 16.71
+      "cv_scheme": "SpeakerGroup_Disjoint_5Fold_ContextAware_Monotonic",
+      "cv5_rmse": 2.696,
+      "cv5_mae": 1.834,
+      "cv5_mae_std": 1.3,
+      "cv5_r2": 0.854,
+      "train_time_sec": 8.67
     },
     "head_posture_score": {
       "model_file": "catboost_head_posture_score.cbm",
-      "cv5_rmse": 1.213,
-      "cv5_mae": 0.869,
-      "cv5_r2": 0.9845,
-      "train_time_sec": 16.3
+      "cv_scheme": "SpeakerGroup_Disjoint_5Fold_ContextAware_Monotonic",
+      "cv5_rmse": 3.295,
+      "cv5_mae": 2.265,
+      "cv5_mae_std": 1.065,
+      "cv5_r2": 0.8812,
+      "train_time_sec": 11.48
     },
     "facial_expression_score": {
       "model_file": "catboost_facial_expression_score.cbm",
-      "cv5_rmse": 1.302,
-      "cv5_mae": 0.865,
-      "cv5_r2": 0.9673,
-      "train_time_sec": 16.27
+      "cv_scheme": "SpeakerGroup_Disjoint_5Fold_ContextAware_Monotonic",
+      "cv5_rmse": 3.865,
+      "cv5_mae": 2.862,
+      "cv5_mae_std": 1.209,
+      "cv5_r2": 0.6064,
+      "train_time_sec": 9.07
     },
     "speech_rate_score": {
       "model_file": "catboost_speech_rate_score.cbm",
-      "cv5_rmse": 1.574,
-      "cv5_mae": 1.053,
-      "cv5_r2": 0.976,
-      "train_time_sec": 16.64
+      "cv_scheme": "SpeakerGroup_Disjoint_5Fold_ContextAware_Monotonic",
+      "cv5_rmse": 2.265,
+      "cv5_mae": 1.862,
+      "cv5_mae_std": 0.519,
+      "cv5_r2": 0.914,
+      "train_time_sec": 9.84
     },
     "filler_control_score": {
       "model_file": "catboost_filler_control_score.cbm",
-      "cv5_rmse": 1.002,
-      "cv5_mae": 0.526,
-      "cv5_r2": 0.9902,
-      "train_time_sec": 16.2
+      "cv_scheme": "SpeakerGroup_Disjoint_5Fold_ContextAware_Monotonic",
+      "cv5_rmse": 2.409,
+      "cv5_mae": 2.062,
+      "cv5_mae_std": 0.465,
+      "cv5_r2": 0.8646,
+      "train_time_sec": 8.62
     },
     "overall_score": {
-      "model_file": "catboost_overall_score.cbm",
-      "cv5_rmse": 1.195,
-      "cv5_mae": 0.927,
-      "cv5_r2": 0.9283,
-      "train_time_sec": 29.69
+      "model_file": "context_matrix_weighted_ensemble(5_rubric_models)",
+      "cv_scheme": "ContextMatrixWeighted_SpeakerGroup_5Fold_EvalOnRealOnly",
+      "cv5_rmse": 1.893,
+      "cv5_mae": 1.581,
+      "cv5_mae_std": 0.582,
+      "cv5_r2": 0.7214,
+      "oof_r2": 0.7481,
+      "oof_spearman_r": 0.952,
+      "train_time_sec": 47.69
+    }
+  },
+  "context_sensitivity_test": {
+    "do_an": {
+      "eye_contact_score": 77.23,
+      "head_posture_score": 68.56,
+      "facial_expression_score": 85.11,
+      "speech_rate_score": 78.53,
+      "filler_control_score": 92.96,
+      "overall_score": 79.76,
+      "top_strength": "vis_17_posture_violation_ratio",
+      "top_penalty": "vis_15_head_deviation_mean"
+    },
+    "hung_bien": {
+      "eye_contact_score": 76.35,
+      "head_posture_score": 67.98,
+      "facial_expression_score": 85.81,
+      "speech_rate_score": 85.43,
+      "filler_control_score": 91.91,
+      "overall_score": 82.37,
+      "top_strength": "ctx_rel_wpm_abs_z",
+      "top_penalty": "vis_15_head_deviation_mean"
+    },
+    "pitching": {
+      "eye_contact_score": 76.38,
+      "head_posture_score": 68.29,
+      "facial_expression_score": 86.01,
+      "speech_rate_score": 82.26,
+      "filler_control_score": 91.27,
+      "overall_score": 80.98,
+      "top_strength": "ctx_rel_eye_delta",
+      "top_penalty": "vis_15_head_deviation_mean"
     }
   }
 }
