@@ -1,14 +1,14 @@
 {
   "video_id": "PT_003",
   "context": "pitching",
-  "base_score_phi0": 77.91,
+  "base_score_phi0": 76.48,
   "predicted_scores": {
-    "eye_contact_score": 62.41,
-    "head_posture_score": 60.06,
-    "facial_expression_score": 78.45,
-    "speech_rate_score": 81.86,
-    "filler_control_score": 75.17,
-    "overall_score": 71.87
+    "eye_contact_score": 61.98,
+    "head_posture_score": 59.47,
+    "facial_expression_score": 77.33,
+    "speech_rate_score": 81.09,
+    "filler_control_score": 74.65,
+    "overall_score": 71.16
   },
   "ground_truth_scores": {
     "eye_contact_score": 62.44,
@@ -22,52 +22,85 @@
     {
       "feature": "aud_05_filler_words_per_min",
       "feature_vi": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+      "description": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
       "value": 5.565,
-      "shap_impact": -1.67
+      "measured_value": 5.565,
+      "shap_impact": -1.66,
+      "impact": -1.66
+    },
+    {
+      "feature": "vis_17_posture_violation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "description": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "value": 0.897,
+      "measured_value": 0.897,
+      "shap_impact": -0.63,
+      "impact": -0.63
+    },
+    {
+      "feature": "vis_15_head_deviation_mean",
+      "feature_vi": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "description": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "value": 28.249,
+      "measured_value": 28.249,
+      "shap_impact": -0.6,
+      "impact": -0.6
+    },
+    {
+      "feature": "ctx_rel_eye_delta",
+      "feature_vi": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "description": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "value": -0.348,
+      "measured_value": -0.348,
+      "shap_impact": -0.54,
+      "impact": -0.54
     },
     {
       "feature": "vis_02_eye_contact_ratio",
       "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "description": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
       "value": 0.172,
-      "shap_impact": -0.9
-    },
-    {
-      "feature": "ctx_03_pitching",
-      "feature_vi": "ctx_03_pitching",
-      "value": 1.0,
-      "shap_impact": -0.9
-    },
-    {
-      "feature": "vis_10_smile_active_ratio",
-      "feature_vi": "Tần suất biểu cảm nụ cười tích cực (Action Unit AU12)",
-      "value": 0.138,
-      "shap_impact": -0.7
-    },
-    {
-      "feature": "vis_18_head_jitter_yaw",
-      "feature_vi": "vis_18_head_jitter_yaw",
-      "value": 7.038,
-      "shap_impact": -0.37
+      "measured_value": 0.172,
+      "shap_impact": -0.48,
+      "impact": -0.48
     }
   ],
   "top_strengths_shap": [
     {
       "feature": "vis_29_gaze_deviation_ratio",
       "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "description": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
       "value": 0.586,
-      "shap_impact": 0.66
+      "measured_value": 0.586,
+      "shap_impact": 0.57,
+      "impact": 0.57
     },
     {
       "feature": "aud_01_wpm_speech_rate",
       "feature_vi": "Tốc độ nói trung bình (Words Per Minute - WPM)",
+      "description": "Tốc độ nói trung bình (Words Per Minute - WPM)",
       "value": 108.577,
-      "shap_impact": 0.54
+      "measured_value": 108.577,
+      "shap_impact": 0.11,
+      "impact": 0.11
     },
     {
       "feature": "aud_04_dead_air_ratio",
       "feature_vi": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
+      "description": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
       "value": 0.0,
-      "shap_impact": 0.2
+      "measured_value": 0.0,
+      "shap_impact": 0.06,
+      "impact": 0.06
+    },
+    {
+      "feature": "vis_53_framing_sway_x_std",
+      "feature_vi": "Độ dao động vị trí khung hình theo phương ngang",
+      "description": "Độ dao động vị trí khung hình theo phương ngang",
+      "value": 0.102,
+      "measured_value": 0.102,
+      "shap_impact": 0.06,
+      "impact": 0.06
     }
   ]
 }

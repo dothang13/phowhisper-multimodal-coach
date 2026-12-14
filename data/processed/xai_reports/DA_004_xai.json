@@ -1,14 +1,14 @@
 {
   "video_id": "DA_004",
   "context": "do_an",
-  "base_score_phi0": 77.91,
+  "base_score_phi0": 75.94,
   "predicted_scores": {
-    "eye_contact_score": 70.33,
-    "head_posture_score": 68.65,
-    "facial_expression_score": 92.46,
-    "speech_rate_score": 65.2,
-    "filler_control_score": 96.01,
-    "overall_score": 75.99
+    "eye_contact_score": 69.44,
+    "head_posture_score": 67.47,
+    "facial_expression_score": 91.75,
+    "speech_rate_score": 64.76,
+    "filler_control_score": 94.89,
+    "overall_score": 75.2
   },
   "ground_truth_scores": {
     "eye_contact_score": 70.4,
@@ -20,66 +20,96 @@
   },
   "top_penalties_shap": [
     {
-      "feature": "aud_01_wpm_speech_rate",
-      "feature_vi": "Tốc độ nói trung bình (Words Per Minute - WPM)",
-      "value": 75.0,
-      "shap_impact": -2.16
+      "feature": "ctx_rel_wpm_abs_z",
+      "feature_vi": "Độ lệch tốc độ nói (WPM) so với chuẩn lý tưởng của bối cảnh",
+      "description": "Độ lệch tốc độ nói (WPM) so với chuẩn lý tưởng của bối cảnh",
+      "value": 2.136,
+      "measured_value": 2.136,
+      "shap_impact": -1.25,
+      "impact": -1.25
+    },
+    {
+      "feature": "vis_15_head_deviation_mean",
+      "feature_vi": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "description": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "value": 21.495,
+      "measured_value": 21.495,
+      "shap_impact": -0.68,
+      "impact": -0.68
     },
     {
       "feature": "aud_04_dead_air_ratio",
       "feature_vi": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
+      "description": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
       "value": 0.086,
-      "shap_impact": -0.97
+      "measured_value": 0.086,
+      "shap_impact": -0.65,
+      "impact": -0.65
     },
     {
       "feature": "vis_19_head_jitter_pitch",
-      "feature_vi": "vis_19_head_jitter_pitch",
+      "feature_vi": "Độ rung lắc góc cúi/ngẩng đầu (Pitch Jitter)",
+      "description": "Độ rung lắc góc cúi/ngẩng đầu (Pitch Jitter)",
       "value": 2.392,
-      "shap_impact": -0.43
+      "measured_value": 2.392,
+      "shap_impact": -0.24,
+      "impact": -0.24
     },
     {
-      "feature": "aud_16_f0_p10_hz",
-      "feature_vi": "aud_16_f0_p10_hz",
-      "value": 103.226,
-      "shap_impact": -0.25
-    },
-    {
-      "feature": "ctx_02_hung_bien",
-      "feature_vi": "ctx_02_hung_bien",
-      "value": 0.0,
-      "shap_impact": -0.15
+      "feature": "vis_16_head_deviation_std",
+      "feature_vi": "Độ biến thiên góc lệch tư thế đầu",
+      "description": "Độ biến thiên góc lệch tư thế đầu",
+      "value": 18.694,
+      "measured_value": 18.694,
+      "shap_impact": -0.22,
+      "impact": -0.22
     }
   ],
   "top_strengths_shap": [
     {
-      "feature": "vis_29_gaze_deviation_ratio",
-      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
-      "value": 0.429,
-      "shap_impact": 0.92
-    },
-    {
       "feature": "aud_05_filler_words_per_min",
       "feature_vi": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+      "description": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
       "value": 0.5,
-      "shap_impact": 0.88
+      "measured_value": 0.5,
+      "shap_impact": 0.88,
+      "impact": 0.88
+    },
+    {
+      "feature": "vis_29_gaze_deviation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "description": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "value": 0.429,
+      "measured_value": 0.429,
+      "shap_impact": 0.87,
+      "impact": 0.87
+    },
+    {
+      "feature": "vis_17_posture_violation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "description": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "value": 0.381,
+      "measured_value": 0.381,
+      "shap_impact": 0.33,
+      "impact": 0.33
     },
     {
       "feature": "vis_18_head_jitter_yaw",
-      "feature_vi": "vis_18_head_jitter_yaw",
+      "feature_vi": "Độ rung lắc góc xoay ngang đầu (Yaw Jitter)",
+      "description": "Độ rung lắc góc xoay ngang đầu (Yaw Jitter)",
       "value": 2.39,
-      "shap_impact": 0.4
+      "measured_value": 2.39,
+      "shap_impact": 0.32,
+      "impact": 0.32
     },
     {
-      "feature": "ctx_03_pitching",
-      "feature_vi": "ctx_03_pitching",
-      "value": 0.0,
-      "shap_impact": 0.22
-    },
-    {
-      "feature": "vis_04_head_yaw_std",
-      "feature_vi": "vis_04_head_yaw_std",
-      "value": 20.87,
-      "shap_impact": 0.15
+      "feature": "vis_02_eye_contact_ratio",
+      "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "description": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "value": 0.381,
+      "measured_value": 0.381,
+      "shap_impact": 0.3,
+      "impact": 0.3
     }
   ]
 }

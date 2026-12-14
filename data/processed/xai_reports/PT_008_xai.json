@@ -1,14 +1,14 @@
 {
   "video_id": "PT_008",
   "context": "pitching",
-  "base_score_phi0": 77.91,
+  "base_score_phi0": 76.48,
   "predicted_scores": {
-    "eye_contact_score": 60.34,
-    "head_posture_score": 59.9,
-    "facial_expression_score": 78.53,
-    "speech_rate_score": 80.13,
-    "filler_control_score": 85.48,
-    "overall_score": 72.69
+    "eye_contact_score": 59.85,
+    "head_posture_score": 59.05,
+    "facial_expression_score": 77.61,
+    "speech_rate_score": 78.95,
+    "filler_control_score": 83.98,
+    "overall_score": 71.61
   },
   "ground_truth_scores": {
     "eye_contact_score": 60.29,
@@ -22,64 +22,67 @@
     {
       "feature": "vis_02_eye_contact_ratio",
       "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "description": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
       "value": 0.114,
-      "shap_impact": -0.95
+      "measured_value": 0.114,
+      "shap_impact": -0.61,
+      "impact": -0.61
     },
     {
-      "feature": "ctx_03_pitching",
-      "feature_vi": "ctx_03_pitching",
-      "value": 1.0,
-      "shap_impact": -0.82
+      "feature": "ctx_rel_eye_delta",
+      "feature_vi": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "description": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "value": -0.406,
+      "measured_value": -0.406,
+      "shap_impact": -0.61,
+      "impact": -0.61
     },
     {
-      "feature": "vis_10_smile_active_ratio",
-      "feature_vi": "Tần suất biểu cảm nụ cười tích cực (Action Unit AU12)",
-      "value": 0.143,
-      "shap_impact": -0.53
+      "feature": "vis_15_head_deviation_mean",
+      "feature_vi": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "description": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "value": 30.798,
+      "measured_value": 30.798,
+      "shap_impact": -0.58,
+      "impact": -0.58
     },
     {
-      "feature": "vis_18_head_jitter_yaw",
-      "feature_vi": "vis_18_head_jitter_yaw",
-      "value": 5.802,
-      "shap_impact": -0.46
+      "feature": "vis_17_posture_violation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "description": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "value": 0.686,
+      "measured_value": 0.686,
+      "shap_impact": -0.56,
+      "impact": -0.56
     },
     {
-      "feature": "vis_04_head_yaw_std",
-      "feature_vi": "vis_04_head_yaw_std",
-      "value": 33.947,
-      "shap_impact": -0.38
+      "feature": "aud_05_filler_words_per_min",
+      "feature_vi": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+      "description": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+      "value": 3.736,
+      "measured_value": 3.736,
+      "shap_impact": -0.49,
+      "impact": -0.49
     }
   ],
   "top_strengths_shap": [
     {
-      "feature": "aud_01_wpm_speech_rate",
-      "feature_vi": "Tốc độ nói trung bình (Words Per Minute - WPM)",
-      "value": 106.145,
-      "shap_impact": 0.42
+      "feature": "vis_29_gaze_deviation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "description": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+      "value": 0.657,
+      "measured_value": 0.657,
+      "shap_impact": 0.24,
+      "impact": 0.24
     },
     {
       "feature": "aud_04_dead_air_ratio",
       "feature_vi": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
+      "description": "Tỷ lệ khoảng lặng chết (> 2.5 giây)",
       "value": 0.0,
-      "shap_impact": 0.2
-    },
-    {
-      "feature": "aud_16_f0_p10_hz",
-      "feature_vi": "aud_16_f0_p10_hz",
-      "value": 160.0,
-      "shap_impact": 0.16
-    },
-    {
-      "feature": "vis_29_gaze_deviation_ratio",
-      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
-      "value": 0.657,
-      "shap_impact": 0.1
-    },
-    {
-      "feature": "aud_48_vocal_liveliness_index",
-      "feature_vi": "aud_48_vocal_liveliness_index",
-      "value": 1.423,
-      "shap_impact": 0.08
+      "measured_value": 0.0,
+      "shap_impact": 0.07,
+      "impact": 0.07
     }
   ]
 }

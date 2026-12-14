@@ -1,14 +1,14 @@
 {
   "video_id": "DA_006",
   "context": "do_an",
-  "base_score_phi0": 77.91,
+  "base_score_phi0": 75.94,
   "predicted_scores": {
-    "eye_contact_score": 85.64,
-    "head_posture_score": 90.16,
-    "facial_expression_score": 85.78,
-    "speech_rate_score": 82.41,
-    "filler_control_score": 95.95,
-    "overall_score": 87.73
+    "eye_contact_score": 84.53,
+    "head_posture_score": 89.06,
+    "facial_expression_score": 84.79,
+    "speech_rate_score": 81.79,
+    "filler_control_score": 94.96,
+    "overall_score": 86.86
   },
   "ground_truth_scores": {
     "eye_contact_score": 85.71,
@@ -20,42 +20,60 @@
   },
   "top_penalties_shap": [
     {
-      "feature": "aud_01_wpm_speech_rate",
-      "feature_vi": "Tốc độ nói trung bình (Words Per Minute - WPM)",
-      "value": 91.025,
-      "shap_impact": -0.75
+      "feature": "vis_53_framing_sway_x_std",
+      "feature_vi": "Độ dao động vị trí khung hình theo phương ngang",
+      "description": "Độ dao động vị trí khung hình theo phương ngang",
+      "value": 0.149,
+      "measured_value": 0.149,
+      "shap_impact": -0.06,
+      "impact": -0.06
     }
   ],
   "top_strengths_shap": [
     {
+      "feature": "vis_15_head_deviation_mean",
+      "feature_vi": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "description": "Độ lệch góc tư thế đầu trung bình (Yaw/Pitch/Roll)",
+      "value": 8.367,
+      "measured_value": 8.367,
+      "shap_impact": 1.59,
+      "impact": 1.59
+    },
+    {
+      "feature": "vis_17_posture_violation_ratio",
+      "feature_vi": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "description": "Tỷ lệ thời gian nghiêng/cúi đầu vượt ngưỡng 15°",
+      "value": 0.167,
+      "measured_value": 0.167,
+      "shap_impact": 1.54,
+      "impact": 1.54
+    },
+    {
+      "feature": "ctx_rel_eye_delta",
+      "feature_vi": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "description": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+      "value": 0.158,
+      "measured_value": 0.158,
+      "shap_impact": 1.49,
+      "impact": 1.49
+    },
+    {
       "feature": "vis_02_eye_contact_ratio",
       "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+      "description": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
       "value": 0.708,
-      "shap_impact": 2.7
+      "measured_value": 0.708,
+      "shap_impact": 1.2,
+      "impact": 1.2
     },
     {
       "feature": "aud_05_filler_words_per_min",
       "feature_vi": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+      "description": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
       "value": 0.5,
-      "shap_impact": 1.17
-    },
-    {
-      "feature": "vis_29_gaze_deviation_ratio",
-      "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
-      "value": 0.5,
-      "shap_impact": 0.84
-    },
-    {
-      "feature": "vis_10_smile_active_ratio",
-      "feature_vi": "Tần suất biểu cảm nụ cười tích cực (Action Unit AU12)",
-      "value": 0.417,
-      "shap_impact": 0.74
-    },
-    {
-      "feature": "vis_18_head_jitter_yaw",
-      "feature_vi": "vis_18_head_jitter_yaw",
-      "value": 1.564,
-      "shap_impact": 0.54
+      "measured_value": 0.5,
+      "shap_impact": 0.99,
+      "impact": 0.99
     }
   ]
 }
