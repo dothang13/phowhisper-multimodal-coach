@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import Sidebar from "./Sidebar";
 import { Button, Card } from "./components/common";
 import { useAuth } from "./context/AuthContext";
+import { authService } from "./services/authService";
 
 /* ── Field Label ─────────────────────────────────────────── */
 function FieldLabel({ children }: { children: React.ReactNode }) {
@@ -105,23 +106,38 @@ function PasswordStrength({ value }: { value: string }) {
 }
 
 /* ── Avatar Uploader ─────────────────────────────────────── */
-function AvatarUpload({ avatarText = "SA" }: { avatarText?: string }) {
+function AvatarUpload({
+  avatarText = "SA",
+  avatarUrl,
+  uploading,
+  onUpload,
+}: {
+  avatarText?: string;
+  avatarUrl?: string | null;
+  uploading?: boolean;
+  onUpload: (file: File) => void;
+}) {
   const ref = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
-    if (f) setPreview(URL.createObjectURL(f));
+    if (!f) return;
+    setLocalPreview(URL.createObjectURL(f));
+    onUpload(f);
+    e.target.value = "";
   }
+
+  const displaySrc = localPreview || avatarUrl;
 
   return (
     <div className="flex items-center gap-4 sm:gap-5">
       <div
         className="relative w-16 h-16 rounded-full cursor-pointer flex-shrink-0 border-2 border-[#DCE5DF] hover:border-[#276749] transition-colors overflow-hidden"
-        onClick={() => ref.current?.click()}
+        onClick={() => !uploading && ref.current?.click()}
       >
-        {preview ? (
-          <img src={preview} alt="avatar" className="w-full h-full object-cover" />
+        {displaySrc ? (
+          <img src={displaySrc} alt="avatar" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-[#24312B] flex items-center justify-center text-white font-bold text-base">
             {avatarText}
@@ -132,7 +148,7 @@ function AvatarUpload({ avatarText = "SA" }: { avatarText?: string }) {
       <input
         ref={ref}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={handleFile}
       />
@@ -148,10 +164,11 @@ function AvatarUpload({ avatarText = "SA" }: { avatarText?: string }) {
           type="button"
           variant="secondary"
           size="sm"
+          disabled={uploading}
           onClick={() => ref.current?.click()}
           className="mt-1"
         >
-          Tải ảnh lên
+          {uploading ? "Đang tải ảnh..." : "Tải ảnh lên"}
         </Button>
       </div>
     </div>
@@ -180,9 +197,12 @@ export default function AdminSettingsPage({
   onNav,
   onLogout,
 }: AdminSettingsPageProps) {
-  const { currentUser } = useAuth();
+  const { currentUser, updateCurrentUser } = useAuth();
   const [adminName, setAdminName] = useState(() => currentUser?.name || "System Administrator");
   const [adminEmail, setAdminEmail] = useState(() => currentUser?.email || "admin@system.edu.vn");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -196,7 +216,48 @@ export default function AdminSettingsPage({
     setTimeout(() => setToast(null), 3200);
   }
 
-  function handleUpdatePassword(e: React.FormEvent) {
+  async function handleAvatarUpload(file: File) {
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Kích thước ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.");
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const updated = await authService.uploadAvatar(file);
+      updateCurrentUser(updated);
+      showToast("Đã cập nhật ảnh đại diện quản trị!");
+    } catch (err: any) {
+      showToast(err?.message || "Không thể tải ảnh đại diện lên máy chủ.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
+  async function handleSaveAdminProfile() {
+    if (!adminName.trim()) {
+      showToast("Tên hiển thị không được để trống.");
+      return;
+    }
+    if (!adminEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) {
+      showToast("Địa chỉ email không hợp lệ.");
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const updated = await authService.updateProfile({
+        fullName: adminName,
+        email: adminEmail,
+      });
+      updateCurrentUser(updated);
+      showToast("Đã lưu thông tin quản trị!");
+    } catch (err: any) {
+      showToast(err?.message || "Không thể lưu thông tin quản trị.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleUpdatePassword(e: React.FormEvent) {
     e.preventDefault();
     const nextCurrentErr = !currentPassword ? "Vui lòng nhập mật khẩu hiện tại." : null;
     const nextNewErr = !newPassword
@@ -216,10 +277,18 @@ export default function AdminSettingsPage({
 
     if (nextCurrentErr || nextNewErr || nextConfirmErr) return;
 
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    showToast("Đã đổi mật khẩu quản trị thành công!");
+    setSavingPassword(true);
+    try {
+      await authService.changePassword(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      showToast("Đã đổi mật khẩu quản trị thành công!");
+    } catch (err: any) {
+      setCurrentPasswordError(err?.message || "Mật khẩu hiện tại không chính xác.");
+    } finally {
+      setSavingPassword(false);
+    }
   }
 
   return (
@@ -247,7 +316,12 @@ export default function AdminSettingsPage({
               </h2>
             </div>
             <div className="p-5 sm:p-6 space-y-5">
-              <AvatarUpload avatarText={currentUser?.avatarText || "SA"} />
+              <AvatarUpload
+                avatarText={currentUser?.avatarText || "SA"}
+                avatarUrl={currentUser?.avatarUrl}
+                uploading={uploadingAvatar}
+                onUpload={handleAvatarUpload}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
@@ -269,9 +343,10 @@ export default function AdminSettingsPage({
                   type="button"
                   variant="primary"
                   size="sm"
-                  onClick={() => showToast("Đã lưu thông tin quản trị!")}
+                  disabled={savingProfile}
+                  onClick={handleSaveAdminProfile}
                 >
-                  Lưu thay đổi
+                  {savingProfile ? "Đang lưu..." : "Lưu thay đổi"}
                 </Button>
               </div>
             </div>

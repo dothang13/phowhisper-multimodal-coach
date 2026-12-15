@@ -1,4 +1,4 @@
-import re
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, status, Query
@@ -6,10 +6,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_, cast, String, desc
 from sqlalchemy.orm import selectinload
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.models.user import User
 from app.models.presentation import Presentation, PresentationStatus, PresentationScenario, AnalysisResult
+from app.models.admin import SystemLogRecord
 from app.api.v1.endpoints.auth import get_current_user
+from app.services.system_service import (
+    get_or_create_system_config,
+    save_system_config,
+    write_system_log,
+)
 from app.schemas.admin import (
     AdminKPIsResponse,
     ActivityDataPoint,
@@ -20,12 +27,13 @@ from app.schemas.admin import (
     AdminUserStatusUpdate,
     AdminSystemConfig,
     AdminLogItem,
-    AdminLogsResponse
+    AdminLogsResponse,
+    AdminSystemStatusResponse,
 )
 
 router = APIRouter(prefix="/admin", tags=["Admin Management"])
 
-# Dependency kiểm tra quyền Quản trị viên (Admin)
+
 async def require_admin_role(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "admin":
         raise HTTPException(
@@ -34,16 +42,6 @@ async def require_admin_role(current_user: User = Depends(get_current_user)) -> 
         )
     return current_user
 
-# Runtime System Configuration (in-memory persistent across requests)
-current_system_config = AdminSystemConfig(
-    min_eye_contact_pct=70,
-    ideal_wpm_min=130,
-    ideal_wpm_max=160,
-    max_filler_words_allowed=4,
-    max_uploads_per_window=5,
-    rate_limit_window_minutes=10,
-    max_file_size_mb=200
-)
 
 def parse_numeric_user_id(user_id_str: str) -> Optional[int]:
     cleaned = user_id_str.strip()
@@ -53,103 +51,6 @@ def parse_numeric_user_id(user_id_str: str) -> Optional[int]:
         return int(cleaned)
     return None
 
-# Pre-defined system runtime event templates
-BASE_SERVER_LOGS: List[dict] = [
-    {
-        "id": "log_sys_01",
-        "offset_minutes": 2,
-        "level": "INFO",
-        "service": "Nginx / API Gateway",
-        "message": "Định tuyến thành công yêu cầu tới cụm FastAPI Worker",
-        "statusCode": 200,
-        "requestId": "req_f812a01",
-        "endpoint": "POST /api/presentations/analyze",
-        "ip": "10.0.4.15",
-        "userId": "usr_102230046",
-        "duration": "18ms",
-        "details": "Reverse proxy upstream: http://fastapi-cluster:8000. Client protocol: HTTP/2.",
-    },
-    {
-        "id": "log_sys_02",
-        "offset_minutes": 5,
-        "level": "INFO",
-        "service": "MediaPipe Worker",
-        "message": "Khởi tạo thành công Pose Landmarker & Face Mesh trên GPU worker #02",
-        "requestId": "req_f812a02",
-        "duration": "320ms",
-        "details": "MediaPipe model version: vision_v0.10.4. GPU memory allocated: 1.2 GB.",
-    },
-    {
-        "id": "log_sys_03",
-        "offset_minutes": 12,
-        "level": "WARNING",
-        "service": "FastAPI Server",
-        "message": "Thời gian xử lý video dài hơn dự kiến (vượt ngưỡng 3.0s)",
-        "statusCode": 200,
-        "requestId": "req_c923b14",
-        "endpoint": "POST /api/presentations/upload",
-        "userId": "usr_99887711",
-        "duration": "4.12s",
-        "details": "Video duration: 06:10. Bitrate: 4500kbps. Queue wait time: 1.2s.",
-    },
-    {
-        "id": "log_sys_04",
-        "offset_minutes": 18,
-        "level": "ERROR",
-        "service": "MediaPipe Worker",
-        "message": "Lỗi trích xuất khung hình: Landmark detector mất dấu khuôn mặt liên tục",
-        "requestId": "req_e744d99",
-        "duration": "1.45s",
-        "details": "Frame: 1240 / 3600. Confidence: 0.12 (threshold: 0.50).",
-        "stackTrace": "Traceback (most recent call last):\n  File \"/app/services/video_processor.py\", line 142, in process\n    raise LandmarkDetectionError(\"Face confidence too low\")\nLandmarkDetectionError: Face confidence too low",
-    },
-    {
-        "id": "log_sys_05",
-        "offset_minutes": 25,
-        "level": "INFO",
-        "service": "FastAPI Server",
-        "message": "Hoàn tất phân tích đa kênh âm thanh và thị giác cho bài thuyết trình",
-        "statusCode": 200,
-        "requestId": "req_b551a33",
-        "endpoint": "GET /api/presentations/12/report",
-        "userId": "usr_102230046",
-        "duration": "45ms",
-        "details": "Overall score: 88/100. Eye contact: 85%. WPM: 142.",
-    },
-    {
-        "id": "log_sys_06",
-        "offset_minutes": 40,
-        "level": "DEBUG",
-        "service": "Redis Worker",
-        "message": "Dọn dẹp các tác vụ hàng đợi hết hạn (Garbage Collection key TTL)",
-        "requestId": "req_d110992",
-        "duration": "5ms",
-        "details": "Pruned 14 expired keys from celery-task-meta:*",
-    },
-    {
-        "id": "log_sys_07",
-        "offset_minutes": 65,
-        "level": "WARNING",
-        "service": "FastAPI Server",
-        "message": "Phát hiện tốc độ nói cao bất thường (210 WPM) trong phân đoạn 02:15 - 02:40",
-        "statusCode": 200,
-        "requestId": "req_a778b01",
-        "userId": "usr_78812301",
-        "duration": "12ms",
-        "details": "Speech rate anomaly detected. Flagged in timeline_errors.",
-    },
-    {
-        "id": "log_sys_08",
-        "offset_minutes": 110,
-        "level": "INFO",
-        "service": "Nginx / API Gateway",
-        "message": "Khởi tạo thành công kết nối SSL/TLS qua cổng 8443",
-        "statusCode": 200,
-        "requestId": "req_n882103",
-        "duration": "2ms",
-        "details": "TLS 1.3 negotiated with ECDHE-RSA-AES128-GCM-SHA256.",
-    }
-]
 
 # ─────────────────────────────────────────────────────────────────
 # 1. GET /api/v1/admin/kpis
@@ -160,7 +61,7 @@ async def get_admin_kpis(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Tổng hợp các chỉ số KPIs vận hành toàn hệ thống cho Bảng điều khiển Quản trị viên.
+    Tổng hợp các chỉ số KPIs vận hành toàn hệ thống từ dữ liệu thực tế trong Database.
     """
     # 1. Thống kê sinh viên
     total_students_res = await db.execute(select(func.count(User.id)).where(User.role == "student"))
@@ -180,19 +81,18 @@ async def get_admin_kpis(
     )
     completed_sessions = completed_sessions_res.scalar() or 0
 
-    completion_rate = round((completed_sessions / total_sessions * 100), 1) if total_sessions > 0 else 98.5
+    completion_rate = round((completed_sessions / total_sessions * 100), 1) if total_sessions > 0 else 0.0
 
     # 3. Điểm trung bình hệ thống
     avg_score_res = await db.execute(select(func.avg(AnalysisResult.total_score)))
     avg_score_val = avg_score_res.scalar()
-    avg_score = round(float(avg_score_val), 1) if avg_score_val is not None else 82.5
+    avg_score = round(float(avg_score_val), 1) if avg_score_val is not None else 0.0
 
-    # 4. Biểu đồ hoạt động 7 ngày & 14 ngày
+    # 4. Biểu đồ hoạt động 7 ngày & 14 ngày (dữ liệu thực tế từ DB)
     now = datetime.utcnow()
     chart_7d: List[ActivityDataPoint] = []
     chart_14d: List[ActivityDataPoint] = []
 
-    # Tạo mốc 14 ngày gần nhất
     for days_back in range(13, -1, -1):
         target_date = now - timedelta(days=days_back)
         date_str = target_date.strftime("%d/%m")
@@ -207,11 +107,7 @@ async def get_admin_kpis(
         )
         day_sessions = count_res.scalar() or 0
 
-        # Nếu chưa có nhiều dữ liệu thật, cung cấp dữ liệu cơ sở thực tế
-        fallback_session_pattern = [3, 5, 4, 7, 6, 8, 7, 4, 6, 5, 9, 11, 8, 14]
-        effective_count = day_sessions if day_sessions > 0 else fallback_session_pattern[13 - days_back]
-
-        point = ActivityDataPoint(label=date_str, sessions=effective_count)
+        point = ActivityDataPoint(label=date_str, sessions=day_sessions)
         chart_14d.append(point)
         if days_back < 7:
             chart_7d.append(point)
@@ -225,25 +121,17 @@ async def get_admin_kpis(
     scenario_map = {row[0]: row[1] for row in scenario_rows}
 
     scenario_labels = {
-        PresentationScenario.ACADEMIC: "Thuyết trình Đồ án",
-        PresentationScenario.PITCHING: "Gọi vốn Khởi nghiệp",
-        PresentationScenario.INTERVIEW: "Phỏng vấn Tuyển dụng",
+        PresentationScenario.ACADEMIC: "Bảo vệ đồ án",
+        PresentationScenario.PITCHING: "Gọi vốn (Pitching)",
+        PresentationScenario.INTERVIEW: "Hùng biện",
     }
 
     topic_distribution: List[TopicDistribution] = []
-    total_counted = sum(scenario_map.values()) or 1
+    total_counted = sum(scenario_map.values())
 
     for sc_enum, label in scenario_labels.items():
         count = scenario_map.get(sc_enum, 0)
-        # Bổ sung số liệu khởi điểm nếu chưa có bài tập
-        if total_sessions == 0:
-            if sc_enum == PresentationScenario.ACADEMIC:
-                count = 14
-            elif sc_enum == PresentationScenario.PITCHING:
-                count = 7
-            else:
-                count = 4
-        pct = round((count / max(1, sum(scenario_map.values()) or 25)) * 100)
+        pct = round((count / total_counted) * 100) if total_counted > 0 else 0
         topic_distribution.append(TopicDistribution(context=label, count=count, percentage=pct))
 
     # 6. Danh sách hoạt động luyện tập gần nhất
@@ -280,28 +168,15 @@ async def get_admin_kpis(
             )
         )
 
-    # Fallback hoạt động nếu database chưa có bài thuyết trình
-    if not recent_activities:
-        recent_activities = [
-            RecentPracticeActivity(id=1, title="Bảo vệ Đồ án PBL6", context="Thuyết trình Đồ án", userName="Đặng Quang Sơn", duration="04:32", score=88.0, date="24 Th10, 2026"),
-            RecentPracticeActivity(id=2, title="Pitching Hệ thống AI Coach", context="Gọi vốn Khởi nghiệp", userName="Nguyễn Đỗ Thắng", duration="05:15", score=92.5, date="24 Th10, 2026"),
-            RecentPracticeActivity(id=3, title="Phỏng vấn Kỹ sư AI", context="Phỏng vấn Tuyển dụng", userName="Lê Thị Hoa", duration="03:45", score=79.0, date="23 Th10, 2026"),
-            RecentPracticeActivity(id=4, title="Báo cáo Tiến độ Đề tài", context="Thuyết trình Đồ án", userName="Trần Bảo Long", duration="06:20", score=84.0, date="22 Th10, 2026"),
-        ]
-
-    effective_total_students = max(total_students, 10)
-    effective_active_students = max(active_students, 8)
-    effective_total_sessions = max(total_sessions, 25)
-
     return AdminKPIsResponse(
-        totalStudents=effective_total_students,
-        activeStudents=effective_active_students,
-        totalSessions=effective_total_sessions,
+        totalStudents=total_students,
+        activeStudents=active_students,
+        totalSessions=total_sessions,
         avgScore=avg_score,
         completionRate=completion_rate,
-        total_users=effective_total_students,
-        active_users_today=effective_active_students,
-        total_sessions=effective_total_sessions,
+        total_users=total_students,
+        active_users_today=active_students,
+        total_sessions=total_sessions,
         avg_system_score=avg_score,
         completion_rate=completion_rate,
         activity_chart_7d=chart_7d,
@@ -309,6 +184,7 @@ async def get_admin_kpis(
         topic_distribution=topic_distribution,
         recent_activities=recent_activities
     )
+
 
 # ─────────────────────────────────────────────────────────────────
 # 2. GET /api/v1/admin/users
@@ -326,11 +202,8 @@ async def get_admin_users(
     Tra cứu danh sách tài khoản sinh viên với hỗ trợ phân trang, tìm kiếm và lọc trạng thái.
     """
     query = select(User).options(selectinload(User.presentations))
-
-    # Lọc vai trò: Quản lý sinh viên
     query = query.where(User.role == "student")
 
-    # Tìm kiếm theo tên hoặc email hoặc id
     if search:
         search_term = f"%{search.strip().lower()}%"
         query = query.where(
@@ -341,19 +214,16 @@ async def get_admin_users(
             )
         )
 
-    # Lọc theo trạng thái active/banned
     if status_filter:
         if status_filter.lower() == "active":
             query = query.where(User.is_active == True)
         elif status_filter.lower() == "banned":
             query = query.where(User.is_active == False)
 
-    # Đếm tổng số bản ghi thỏa điều kiện
     count_query = select(func.count()).select_from(query.subquery())
     total_res = await db.execute(count_query)
     total_count = total_res.scalar() or 0
 
-    # Phân trang
     query = query.order_by(User.id.asc()).offset(skip).limit(limit)
     res = await db.execute(query)
     users = res.scalars().all()
@@ -373,6 +243,7 @@ async def get_admin_users(
         )
 
     return AdminUsersListResponse(total=total_count, items=items)
+
 
 # ─────────────────────────────────────────────────────────────────
 # 3. PATCH /api/v1/admin/users/{user_id}/status
@@ -404,18 +275,28 @@ async def update_user_status(
             detail=f"Không tìm thấy người dùng với định danh '{user_id}'"
         )
 
-    # Không cho phép admin tự khóa tài khoản của chính mình
     if target_user.id == admin.id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Quản trị viên không thể tự khóa tài khoản của chính mình."
         )
 
-    # Cập nhật is_active
     new_active = status_data.status.lower() == "active"
     target_user.is_active = new_active
     await db.commit()
     await db.refresh(target_user)
+
+    action_label = "Mở khóa" if new_active else "Khóa"
+    await write_system_log(
+        db=db,
+        level="WARNING" if not new_active else "INFO",
+        service="Admin Management",
+        message=f"Quản trị viên đã {action_label} tài khoản {target_user.email}",
+        status_code=200,
+        endpoint=f"PATCH /api/v1/admin/users/{user_id}/status",
+        user_id=f"usr_{admin.id}",
+        details=f"Target user: usr_{target_user.id} ({target_user.email}) -> status={'active' if new_active else 'banned'}",
+    )
 
     return AdminUserItem(
         id=f"usr_{target_user.id}",
@@ -427,27 +308,47 @@ async def update_user_status(
         created_at=target_user.created_at or datetime.utcnow()
     )
 
+
 # ─────────────────────────────────────────────────────────────────
 # 4. GET /api/v1/admin/config & PUT /api/v1/admin/config
 # ─────────────────────────────────────────────────────────────────
 @router.get("/config", response_model=AdminSystemConfig)
-async def get_system_config(admin: User = Depends(require_admin_role)):
+async def get_system_config(
+    admin: User = Depends(require_admin_role),
+    db: AsyncSession = Depends(get_db)
+):
     """
-    Lấy thông số cấu hình ngưỡng đánh giá AI và giới hạn tốc độ Nginx/API Gateway.
+    Lấy thông số cấu hình ngưỡng đánh giá AI và giới hạn tốc độ từ Database.
     """
-    return current_system_config
+    return await get_or_create_system_config(db)
+
 
 @router.put("/config", response_model=AdminSystemConfig)
 async def update_system_config(
     new_config: AdminSystemConfig,
-    admin: User = Depends(require_admin_role)
+    admin: User = Depends(require_admin_role),
+    db: AsyncSession = Depends(get_db)
 ):
     """
-    Cập nhật các tham số cấu hình hệ thống thời gian thực.
+    Cập nhật và lưu trữ bền vững các tham số cấu hình hệ thống vào Database.
     """
-    global current_system_config
-    current_system_config = new_config
-    return current_system_config
+    saved = await save_system_config(db, new_config)
+    await write_system_log(
+        db=db,
+        level="INFO",
+        service="Admin Management",
+        message="Cập nhật cấu hình hệ thống thành công",
+        status_code=200,
+        endpoint="PUT /api/v1/admin/config",
+        user_id=f"usr_{admin.id}",
+        details=(
+            f"max_file_size_mb={saved.max_file_size_mb}, "
+            f"max_uploads_per_window={saved.max_uploads_per_window}/{saved.rate_limit_window_minutes}m, "
+            f"min_eye_contact_pct={saved.min_eye_contact_pct}%"
+        ),
+    )
+    return saved
+
 
 # ─────────────────────────────────────────────────────────────────
 # 5. GET /api/v1/admin/logs
@@ -457,42 +358,90 @@ async def get_admin_logs(
     level: Optional[str] = Query(None),
     service: Optional[str] = Query(None),
     limit: int = Query(50, ge=1, le=200),
-    admin: User = Depends(require_admin_role)
+    admin: User = Depends(require_admin_role),
+    db: AsyncSession = Depends(get_db)
 ):
     """
-    Xuất danh sách nhật ký máy chủ phục vụ giám sát, điều tra lỗi và kiểm thử.
+    Truy xuất nhật ký hoạt động thực tế của hệ thống từ Database.
     """
-    now = datetime.now(timezone.utc)
+    query = select(SystemLogRecord)
+
+    if level and level.upper() != "ALL":
+        query = query.where(func.upper(SystemLogRecord.level) == level.upper())
+    if service and service.upper() != "ALL":
+        query = query.where(func.lower(SystemLogRecord.service) == service.lower())
+
+    query = query.order_by(desc(SystemLogRecord.timestamp), desc(SystemLogRecord.id)).limit(limit)
+    res = await db.execute(query)
+    records = res.scalars().all()
+
     items: List[AdminLogItem] = []
-
-    for entry in BASE_SERVER_LOGS:
-        entry_level = entry["level"]
-        entry_service = entry["service"]
-
-        if level and level.upper() != "ALL" and entry_level.upper() != level.upper():
-            continue
-        if service and service.upper() != "ALL" and entry_service.lower() != service.lower():
-            continue
-
-        ts = (now - timedelta(minutes=entry["offset_minutes"])).isoformat()
+    for rec in records:
+        ts_val = rec.timestamp or datetime.now(timezone.utc)
+        if ts_val.tzinfo is None:
+            ts_val = ts_val.replace(tzinfo=timezone.utc)
         items.append(
             AdminLogItem(
-                id=entry["id"],
-                timestamp=ts,
-                level=entry_level,
-                service=entry_service,
-                message=entry["message"],
-                statusCode=entry.get("statusCode"),
-                requestId=entry.get("requestId"),
-                endpoint=entry.get("endpoint"),
-                ip=entry.get("ip"),
-                userId=entry.get("userId"),
-                duration=entry.get("duration"),
-                details=entry.get("details"),
-                stackTrace=entry.get("stackTrace"),
+                id=f"log_{rec.id}",
+                timestamp=ts_val.isoformat(),
+                level=rec.level,
+                service=rec.service,
+                message=rec.message,
+                statusCode=rec.status_code,
+                requestId=rec.request_id,
+                endpoint=rec.endpoint,
+                ip=rec.ip,
+                userId=rec.user_id,
+                duration=rec.duration,
+                details=rec.details,
+                stackTrace=rec.stack_trace,
             )
         )
 
-    # Cắt số lượng theo limit
-    items = items[:limit]
     return AdminLogsResponse(total=len(items), items=items)
+
+
+# ─────────────────────────────────────────────────────────────────
+# 6. GET /api/v1/admin/system-status
+# ─────────────────────────────────────────────────────────────────
+@router.get("/system-status", response_model=AdminSystemStatusResponse)
+async def get_admin_system_status(
+    admin: User = Depends(require_admin_role),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Trả về trạng thái hàng đợi AI Worker và dung lượng lưu trữ thực tế từ Database & ổ đĩa.
+    """
+    status_counts_res = await db.execute(
+        select(Presentation.status, func.count(Presentation.id)).group_by(Presentation.status)
+    )
+    counts_map = {row[0]: int(row[1]) for row in status_counts_res.all()}
+
+    pending_jobs = counts_map.get(PresentationStatus.PENDING, 0)
+    processing_jobs = counts_map.get(PresentationStatus.PROCESSING, 0)
+    failed_jobs = counts_map.get(PresentationStatus.FAILED, 0)
+    completed_jobs = counts_map.get(PresentationStatus.COMPLETED, 0)
+
+    max_capacity = 50
+    active_queue = pending_jobs + processing_jobs
+    utilization = min(100, int(round((active_queue / max_capacity) * 100)))
+
+    total_bytes = 0
+    if os.path.exists(settings.UPLOAD_DIR):
+        for root, _, files in os.walk(settings.UPLOAD_DIR):
+            for fname in files:
+                try:
+                    total_bytes += os.path.getsize(os.path.join(root, fname))
+                except OSError:
+                    pass
+
+    return AdminSystemStatusResponse(
+        pending_jobs=pending_jobs,
+        processing_jobs=processing_jobs,
+        failed_jobs=failed_jobs,
+        completed_jobs=completed_jobs,
+        max_queue_capacity=max_capacity,
+        queue_utilization_pct=utilization,
+        disk_used_mb=round(total_bytes / (1024 * 1024), 2),
+        status="healthy",
+    )

@@ -37,6 +37,12 @@ export interface DetailedSessionReport {
     severity: string;
   }>;
   transcript: string;
+  transcriptSource?: string;
+  transcriptSegments?: Array<{
+    start_sec: number;
+    end_sec: number;
+    text: string;
+  }>;
   strengths: {
     title: string;
     description: string;
@@ -133,7 +139,7 @@ export function getStoredSessions(): PresentationSession[] {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         return parsed;
       }
     }
@@ -141,6 +147,21 @@ export function getStoredSessions(): PresentationSession[] {
     // fallback
   }
   return SESSIONS;
+}
+
+/**
+ * Xóa một phiên mock khỏi sessionStorage (dùng khi chế độ offline/fallback).
+ */
+export function deleteStoredSession(id: string | number): void {
+  const current = getStoredSessions();
+  const updated = current.filter((s) => String(s.id) !== String(id));
+  if (typeof window !== "undefined") {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  }
 }
 
 /**

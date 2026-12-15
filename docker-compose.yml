@@ -42,7 +42,10 @@ services:
       - UPLOAD_DIR=/app/uploads
       - WEIGHTS_DIR=/app/weights
       - SCRIPTS_DIR=/app/scripts
+      - ENABLE_ASR=${ENABLE_ASR:-true}
+      - AI_SAMPLE_FPS=${AI_SAMPLE_FPS:-1.5}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
     ports:
       - "8000:8000"
     volumes:
@@ -59,8 +62,10 @@ services:
 
   nginx:
     build:
-      context: ./nginx
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./nginx/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
     container_name: pbl6_nginx
     restart: always
     ports:

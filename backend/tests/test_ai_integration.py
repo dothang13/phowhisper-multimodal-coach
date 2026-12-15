@@ -81,3 +81,54 @@ def test_format_ai_result_from_real_sample():
     assert validated_audio.wpm == audio["wpm"]
     assert len(validated_feedback.action_items) == len(feedback["action_items"])
 
+
+def test_format_ai_result_preserves_phowhisper_transcript():
+    raw_asr_payload = {
+        "overall_score": 86.4,
+        "duration_sec": 45.0,
+        "rubric_scores": {
+            "eye_contact_score": 88.0,
+            "head_posture_score": 84.0,
+            "facial_expression_score": 82.0,
+            "voice_energy_score": 79.5,
+            "speech_rate_score": 90.0,
+            "filler_control_score": 91.0,
+        },
+        "metrics": {
+            "whitespace_units_per_minute": {"value": 135.0, "unit": "wpm"},
+            "f0_iqr_hz": {"value": 30.0, "unit": "hz"},
+        },
+        "transcript_info": {
+            "source": "phowhisper_lora_asr",
+            "transcript_verbatim": "Xin chào thầy cô và các bạn, hôm nay em xin trình bày đồ án PBL6.",
+            "segments": [{"start_sec": 0.0, "end_sec": 12.5, "text": "Xin chào thầy cô và các bạn"}],
+            "whitespace_unit_count": 15,
+            "nonlexical_filler_count": 1,
+            "discourse_filler_count": 1,
+        },
+        "events": [
+            {
+                "evidence_id": "ev_aud_filler_01",
+                "type": "nonlexical_filler",
+                "start_ms": 5200,
+                "description": "Phát hiện từ đệm 'ừm'",
+            }
+        ],
+        "feedback": {
+            "strengths": ["Tốc độ nói ổn định"],
+            "improvements": [{"text": "Giảm từ đệm tại 5.2s", "evidence_id": "ev_aud_filler_01"}],
+            "exercises": ["Tập ngắt nghỉ 1 giây thay vì nói từ đệm"],
+        },
+    }
+
+    formatted = format_ai_result_for_db(raw_asr_payload, PresentationScenario.ACADEMIC)
+    assert formatted["transcript"]["full_text"] == "Xin chào thầy cô và các bạn, hôm nay em xin trình bày đồ án PBL6."
+    assert formatted["transcript"]["source"] == "phowhisper_lora_asr"
+    assert len(formatted["transcript"]["segments"]) == 1
+    assert formatted["audio_metrics"]["wpm"] == 135
+    assert formatted["audio_metrics"]["filler_words_count"] == 2
+    assert formatted["radar_scores"]["voice_energy"] == 79.5
+    assert formatted["radar_scores"]["facial_expression"] == 82.0
+    assert formatted["timeline_errors"][0]["type"] == "FILLER_WORD"
+    assert formatted["timeline_errors"][0]["timestamp"] == 5.2
+

@@ -89,3 +89,13 @@ class AdminLogItem(BaseModel):
 class AdminLogsResponse(BaseModel):
     total: int
     items: List[AdminLogItem]
+
+class AdminSystemStatusResponse(BaseModel):
+    pending_jobs: int = 0
+    processing_jobs: int = 0
+    failed_jobs: int = 0
+    completed_jobs: int = 0
+    max_queue_capacity: int = 50
+    queue_utilization_pct: int = 0
+    disk_used_mb: float = 0.0
+    status: str = "healthy"

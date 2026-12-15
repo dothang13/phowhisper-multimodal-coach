@@ -19,8 +19,8 @@ const UPLOAD_TIPS = [
 ];
 
 function toScenario(ctx: string): PresentationScenario {
-  if (ctx.includes("Phỏng vấn")) return "INTERVIEW";
-  if (ctx.includes("Hội thảo") || ctx.includes("Thuyết phục") || ctx.includes("Pitching")) return "PITCHING";
+  if (ctx.includes("Hùng biện")) return "INTERVIEW";
+  if (ctx.includes("Gọi vốn") || ctx.includes("Pitching")) return "PITCHING";
   return "ACADEMIC";
 }
 
@@ -38,7 +38,7 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
   const [rawFile, setRawFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [context, setContext] = useState("Bảo vệ đề án");
+  const [context, setContext] = useState("Bảo vệ đồ án");
   const inputRef = useRef<HTMLInputElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
 
@@ -207,11 +207,9 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
                   onChange={(e) => setContext(e.target.value)}
                   className="w-full h-10 bg-[#F5F7F6] border border-[#DCE5DF] text-[#24312B] text-[13.5px] font-medium rounded-lg px-3 outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-colors cursor-pointer"
                 >
-                  <option>Bảo vệ đề án</option>
-                  <option>Phỏng vấn việc làm</option>
-                  <option>Hội thảo</option>
-                  <option>Thuyết trình lớp học</option>
-                  <option>Thuyết phục khách hàng (Pitching)</option>
+                  <option>Bảo vệ đồ án</option>
+                  <option>Gọi vốn (Pitching)</option>
+                  <option>Hùng biện</option>
                 </select>
               </div>
             </Card>

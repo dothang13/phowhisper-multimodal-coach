@@ -3,7 +3,6 @@ import { useAuth } from "./context/AuthContext";
 import { BrandLogo } from "./components/common";
 import {
   IconDashboard,
-  IconStudio,
   IconUpload,
   IconHistory,
   IconUsers,
@@ -23,7 +22,6 @@ interface SidebarProps {
 
 const STUDENT_NAV = [
   { id: "dashboard", label: "Bảng điều khiển", Icon: IconDashboard },
-  { id: "studio", label: "Studio", Icon: IconStudio },
   { id: "upload", label: "Tải Video Lên", Icon: IconUpload },
   { id: "history", label: "Lịch sử", Icon: IconHistory },
   { id: "settings", label: "Cài đặt", Icon: IconSettings },
@@ -115,13 +113,21 @@ export default function Sidebar({ userRole, activeItem, onNav, onLogout }: Sideb
       <div className="pt-4 border-t border-[#DCE5DF] flex flex-col md:flex-row items-center justify-center md:justify-between px-1 md:px-2 gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+            className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden ${
               isAdmin ? "bg-[#24312B] text-white" : "bg-[#276749] text-white"
             }`}
           >
-            <span className="text-white text-[11px] font-bold">
-              {displayAvatar}
-            </span>
+            {currentUser?.avatarUrl ? (
+              <img
+                src={currentUser.avatarUrl}
+                alt={displayName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-white text-[11px] font-bold">
+                {displayAvatar}
+              </span>
+            )}
           </div>
           <div className="hidden md:block min-w-0">
             <p className="text-[12.5px] font-semibold text-[#24312B] truncate" title={displayName}>

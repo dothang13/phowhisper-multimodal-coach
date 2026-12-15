@@ -219,7 +219,9 @@ class MultimodalAIAssessmentEngine:
 
             # 3. Chạy Audio & Vietnamese ASR Sub-Engine
             t_aud0 = time.perf_counter()
-            aud_65d, sec_f0, sec_wpm, duration_sec = self.aud_extractor.process_audio(wav_path)
+            aud_65d, sec_f0, sec_wpm, duration_sec = self.aud_extractor.process_audio(
+                wav_path, gemini_api_key=gemini_api_key
+            )
             time_aud = time.perf_counter() - t_aud0
             print(f"[3/4] Đo lường Âm thanh & Tiếng Việt (WPM, Fillers, F0, Pauses): Hoàn tất ({time_aud:.2f}s)")
             _notify(78, "Đã trích xuất đặc trưng. Đang dự đoán CatBoost & SHAP XAI...")

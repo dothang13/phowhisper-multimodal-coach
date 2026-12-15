@@ -2,6 +2,7 @@ import os
 import json
 import asyncio
 import logging
+import traceback
 from sqlalchemy import select, update
 
 from app.core.database import async_session_maker
@@ -12,6 +13,7 @@ from app.services.ai_engine_service import (
     map_scenario_to_context,
     format_ai_result_for_db
 )
+from app.services.system_service import write_system_log_background
 
 logger = logging.getLogger("video_processor")
 
@@ -196,9 +198,25 @@ async def process_video_background(presentation_id: int):
             await session.commit()
 
         logger.info(f"Đã hoàn tất phân tích Presentation {presentation_id} thành công! Điểm: {formatted_data['total_score']}")
+        await write_system_log_background(
+            level="INFO",
+            service="AI Engine Worker",
+            message=f"Hoàn tất phân tích bài thuyết trình #{presentation_id}",
+            status_code=200,
+            endpoint=f"BG /presentations/{presentation_id}",
+            details=f"Overall score: {formatted_data['total_score']}/100 | WPM: {formatted_data['audio_metrics'].get('wpm')}",
+        )
 
     except Exception as e:
         logger.exception(f"Quá trình phân tích AI thất bại cho Presentation {presentation_id}: {str(e)}")
+        await write_system_log_background(
+            level="ERROR",
+            service="AI Engine Worker",
+            message=f"Lỗi phân tích AI cho bài thuyết trình #{presentation_id}: {str(e)}",
+            status_code=500,
+            endpoint=f"BG /presentations/{presentation_id}",
+            stack_trace=traceback.format_exc(),
+        )
         async with async_session_maker() as session:
             await session.execute(
                 update(Presentation)
@@ -209,3 +227,51 @@ async def process_video_background(presentation_id: int):
                 )
             )
             await session.commit()
+
+
+async def recover_interrupted_presentations():
+    """
+    Khôi phục các tác vụ phân tích bị gián đoạn (PENDING / PROCESSING) khi máy chủ khởi động lại.
+    Nếu file video còn tồn tại -> tự động đưa vào hàng đợi chạy lại.
+    Nếu file video đã mất -> đánh dấu FAILED để tránh kẹt vô hạn.
+    """
+    requeue_ids = []
+    async with async_session_maker() as session:
+        result = await session.execute(
+            select(Presentation).where(
+                Presentation.status.in_([PresentationStatus.PENDING, PresentationStatus.PROCESSING])
+            )
+        )
+        stuck_items = result.scalars().all()
+        if not stuck_items:
+            return
+
+        for pres in stuck_items:
+            video_exists = bool(pres.video_path and os.path.exists(pres.video_path))
+            if not video_exists and pres.video_path:
+                alt_path = os.path.join(settings.UPLOAD_DIR, os.path.basename(pres.video_path))
+                if os.path.exists(alt_path):
+                    pres.video_path = alt_path
+                    video_exists = True
+
+            if video_exists:
+                pres.status = PresentationStatus.PENDING
+                pres.progress_percentage = 0
+                pres.error_message = None
+                requeue_ids.append(pres.id)
+            else:
+                pres.status = PresentationStatus.FAILED
+                pres.error_message = "Tiến trình phân tích bị gián đoạn khi khởi động lại và không tìm thấy file video."
+
+        await session.commit()
+
+    if requeue_ids:
+        logger.warning(f"[Recovery] Tự động chạy lại {len(requeue_ids)} bài thuyết trình bị gián đoạn: {requeue_ids}")
+        await write_system_log_background(
+            level="WARNING",
+            service="AI Engine Worker",
+            message=f"Khôi phục tự động {len(requeue_ids)} tác vụ phân tích bị gián đoạn sau khi khởi động lại",
+            details=f"Presentation IDs: {requeue_ids}",
+        )
+        for pid in requeue_ids:
+            asyncio.create_task(process_video_background(pid))

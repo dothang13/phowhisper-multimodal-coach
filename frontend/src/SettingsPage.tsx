@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import Sidebar, { UserRole } from "./Sidebar";
 import { Button, Card, Badge } from "./components/common";
 import { useAuth } from "./context/AuthContext";
+import { authService } from "./services/authService";
 
 /* ── Form Field Label ────────────────────────────────────── */
 function FieldLabel({ children }: { children: React.ReactNode }) {
@@ -118,23 +119,38 @@ function PasswordStrength({ value }: { value: string }) {
 }
 
 /* ── Avatar Uploader ─────────────────────────────────────── */
-function AvatarUpload({ avatarText = "SV" }: { avatarText?: string }) {
+function AvatarUpload({
+  avatarText = "SV",
+  avatarUrl,
+  uploading,
+  onUpload,
+}: {
+  avatarText?: string;
+  avatarUrl?: string | null;
+  uploading?: boolean;
+  onUpload: (file: File) => void;
+}) {
   const ref = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
-    if (f) setPreview(URL.createObjectURL(f));
+    if (!f) return;
+    setLocalPreview(URL.createObjectURL(f));
+    onUpload(f);
+    e.target.value = "";
   }
+
+  const displaySrc = localPreview || avatarUrl;
 
   return (
     <div className="flex items-center gap-4 sm:gap-5">
       <div
         className="relative w-16 h-16 rounded-full cursor-pointer flex-shrink-0 border-2 border-[#DCE5DF] hover:border-[#276749] transition-colors overflow-hidden"
-        onClick={() => ref.current?.click()}
+        onClick={() => !uploading && ref.current?.click()}
       >
-        {preview ? (
-          <img src={preview} alt="avatar" className="w-full h-full object-cover" />
+        {displaySrc ? (
+          <img src={displaySrc} alt="avatar" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-[#E8F1EB] flex items-center justify-center text-[#276749] font-bold text-base">
             {avatarText}
@@ -145,7 +161,7 @@ function AvatarUpload({ avatarText = "SV" }: { avatarText?: string }) {
       <input
         ref={ref}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={handleFile}
       />
@@ -159,10 +175,11 @@ function AvatarUpload({ avatarText = "SV" }: { avatarText?: string }) {
           type="button"
           variant="secondary"
           size="sm"
+          disabled={uploading}
           onClick={() => ref.current?.click()}
           className="mt-1"
         >
-          Tải ảnh lên
+          {uploading ? "Đang tải ảnh..." : "Tải ảnh lên"}
         </Button>
       </div>
     </div>
@@ -229,10 +246,14 @@ interface SettingsPageProps {
 }
 
 export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
-  const { currentUser } = useAuth();
+  const { currentUser, updateCurrentUser, logout } = useAuth();
   const [fullName, setFullName] = useState(() => currentUser?.name || "Đặng Quang Sơn");
   const [email, setEmail] = useState(() => currentUser?.email || "son.dang@student.edu.vn");
-  const [wpm, setWpm] = useState("145");
+  const [wpm, setWpm] = useState(() => String(currentUser?.targetWpm ?? 145));
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -247,7 +268,54 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
     setTimeout(() => setToast(null), 3200);
   }
 
-  function handleUpdatePassword(e: React.FormEvent) {
+  async function handleAvatarUpload(file: File) {
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Kích thước ảnh vượt quá 5 MB. Vui lòng chọn ảnh nhỏ hơn.");
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const updated = await authService.uploadAvatar(file);
+      updateCurrentUser(updated);
+      showToast("Đã cập nhật ảnh đại diện thành công!");
+    } catch (err: any) {
+      showToast(err?.message || "Không thể tải ảnh đại diện lên máy chủ.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
+  async function handleSaveProfile() {
+    if (!fullName.trim()) {
+      showToast("Họ và tên không được để trống.");
+      return;
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      showToast("Địa chỉ email không hợp lệ.");
+      return;
+    }
+    const parsedWpm = parseInt(wpm, 10);
+    if (isNaN(parsedWpm) || parsedWpm < 60 || parsedWpm > 260) {
+      showToast("Tốc độ nói mục tiêu phải từ 60 đến 260 WPM.");
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const updated = await authService.updateProfile({
+        fullName,
+        email,
+        targetWpm: parsedWpm,
+      });
+      updateCurrentUser(updated);
+      showToast("Đã lưu thông tin thành công!");
+    } catch (err: any) {
+      showToast(err?.message || "Không thể lưu thông tin. Vui lòng thử lại.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleUpdatePassword(e: React.FormEvent) {
     e.preventDefault();
     const nextCurrentErr = !currentPassword ? "Vui lòng nhập mật khẩu hiện tại." : null;
     const nextNewErr = !newPassword
@@ -267,10 +335,32 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
 
     if (nextCurrentErr || nextNewErr || nextConfirmErr) return;
 
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    showToast("Đã cập nhật mật khẩu thành công!");
+    setSavingPassword(true);
+    try {
+      await authService.changePassword(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      showToast("Đã cập nhật mật khẩu thành công!");
+    } catch (err: any) {
+      setCurrentPasswordError(err?.message || "Không thể đổi mật khẩu. Vui lòng kiểm tra lại.");
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    setDeletingAccount(true);
+    try {
+      await authService.deleteAccount();
+      setShowDeleteConfirm(false);
+      logout();
+    } catch (err: any) {
+      setShowDeleteConfirm(false);
+      showToast(err?.message || "Không thể xóa tài khoản. Vui lòng thử lại.");
+    } finally {
+      setDeletingAccount(false);
+    }
   }
 
   return (
@@ -293,7 +383,12 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
           {/* Section 1: Thông tin cá nhân */}
           <SettingsSection title="Thông tin cá nhân">
             <div className="space-y-5">
-              <AvatarUpload avatarText={currentUser?.avatarText || "SV"} />
+              <AvatarUpload
+                avatarText={currentUser?.avatarText || "SV"}
+                avatarUrl={currentUser?.avatarUrl}
+                uploading={uploadingAvatar}
+                onUpload={handleAvatarUpload}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
@@ -321,9 +416,10 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
                   type="button"
                   variant="primary"
                   size="sm"
-                  onClick={() => showToast("Đã lưu thông tin thành công!")}
+                  disabled={savingProfile}
+                  onClick={handleSaveProfile}
                 >
-                  Lưu thay đổi
+                  {savingProfile ? "Đang lưu..." : "Lưu thay đổi"}
                 </Button>
               </div>
             </div>
@@ -385,8 +481,8 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
               </div>
 
               <div className="flex justify-end pt-3 border-t border-[#DCE5DF]">
-                <Button type="submit" variant="primary" size="sm">
-                  Cập nhật mật khẩu
+                <Button type="submit" variant="primary" size="sm" disabled={savingPassword}>
+                  {savingPassword ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
                 </Button>
               </div>
             </form>
@@ -429,12 +525,10 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
                     type="button"
                     variant="danger"
                     size="sm"
-                    onClick={() => {
-                      setShowDeleteConfirm(false);
-                      showToast("Yêu cầu đã được gửi");
-                    }}
+                    disabled={deletingAccount}
+                    onClick={handleDeleteAccount}
                   >
-                    Xác nhận
+                    {deletingAccount ? "Đang xóa..." : "Xác nhận"}
                   </Button>
                 </div>
               )}

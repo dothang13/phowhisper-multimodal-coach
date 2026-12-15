@@ -4,6 +4,7 @@ import {
   AdminSystemConfig,
   AdminUsersListResponse,
   AdminLogsResponse,
+  AdminSystemStatusResponse,
   ServerLogItem
 } from "../types/admin";
 import {
@@ -187,6 +188,27 @@ class AdminService {
         logs = logs.slice(0, params.limit);
       }
       return logs;
+    }
+  }
+
+  /**
+   * Lấy trạng thái hàng đợi AI Worker & dung lượng lưu trữ thực tế
+   */
+  async getSystemStatus(): Promise<AdminSystemStatusResponse> {
+    try {
+      return await apiClient.get<AdminSystemStatusResponse>("/admin/system-status");
+    } catch (err) {
+      console.warn("Lỗi tải system-status từ backend:", err);
+      return {
+        pending_jobs: 0,
+        processing_jobs: 0,
+        failed_jobs: 0,
+        completed_jobs: 0,
+        max_queue_capacity: 50,
+        queue_utilization_pct: 0,
+        disk_used_mb: 0,
+        status: "healthy",
+      };
     }
   }
 }

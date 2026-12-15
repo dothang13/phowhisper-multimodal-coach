@@ -116,4 +116,16 @@ async def test_presentation_upload_and_status_flow():
         assert "recent_sessions" in stats_data
         assert len(stats_data["recent_sessions"]) >= 1
 
+        # 10. Kiểm tra bảo mật stream video: không có token -> 401, có token -> 200
+        no_auth_vid = await ac.get(f"/api/v1/presentations/{pres_id}/video")
+        assert no_auth_vid.status_code == 401
+        auth_vid = await ac.get(f"/api/v1/presentations/{pres_id}/video?token={token}")
+        assert auth_vid.status_code == 200
+
+        # 11. Kiểm tra Xóa bài thuyết trình (DELETE)
+        del_resp = await ac.delete(f"/api/v1/presentations/{pres_id}", headers=headers)
+        assert del_resp.status_code == 204
+        after_del = await ac.get(f"/api/v1/presentations/{pres_id}/status", headers=headers)
+        assert after_del.status_code == 404
+
 

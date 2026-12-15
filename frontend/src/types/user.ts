@@ -17,6 +17,8 @@ export interface AuthUser {
   role: UserRole;
   status: UserStatus;
   avatarText?: string;
+  avatarUrl?: string | null;
+  targetWpm?: number;
 }
 
 export interface LoginResult {

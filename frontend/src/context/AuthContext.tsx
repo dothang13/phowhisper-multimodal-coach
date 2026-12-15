@@ -12,6 +12,7 @@ interface AuthContextType {
   userRole: UserRole | null;
   login: (email: string, password: string) => Promise<LoginResult>;
   register: (email: string, password: string, fullName: string) => Promise<{ success: boolean; message?: string }>;
+  updateCurrentUser: (user: AuthUser) => void;
   logout: () => void;
 }
 
@@ -21,6 +22,7 @@ const AuthContext = createContext<AuthContextType>({
   userRole: null,
   login: async () => ({ success: false, error: "NOT_INITIALIZED", message: "Chưa khởi tạo AuthContext" }),
   register: async () => ({ success: false, message: "Chưa khởi tạo AuthContext" }),
+  updateCurrentUser: () => {},
   logout: () => {},
 });
 
@@ -56,6 +58,8 @@ function parseStoredUser(): AuthUser | null {
       role: data.role,
       status: data.status,
       avatarText: data.avatarText || data.name.slice(0, 2).toUpperCase(),
+      avatarUrl: data.avatarUrl || null,
+      targetWpm: typeof data.targetWpm === "number" ? data.targetWpm : 145,
     };
   } catch {
     localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -191,6 +195,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateCurrentUser = (user: AuthUser) => {
+    setCurrentUser(user);
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    } catch {
+      // ignore storage quota
+    }
+  };
+
   const logout = () => {
     authService.logout();
     setCurrentUser(null);
@@ -204,6 +217,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         userRole,
         login,
         register,
+        updateCurrentUser,
         logout,
       }}
     >

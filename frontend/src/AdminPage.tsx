@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Sidebar, { UserRole } from "./Sidebar";
 import { Button, Card, Badge } from "./components/common";
 import { adminService } from "./services";
+import { AdminSystemConfig, AdminSystemStatusResponse } from "./types/admin";
 
 /* ── Shared progress bar ─────────────────────────────────── */
 function UtilBar({ label, pct }: { label: string; pct: number }) {
@@ -183,26 +184,45 @@ interface AdminPageProps {
 }
 
 export default function AdminPage({ onNav, userRole }: AdminPageProps) {
+  const [fullConfig, setFullConfig] = useState<AdminSystemConfig | null>(null);
+  const [systemStatus, setSystemStatus] = useState<AdminSystemStatusResponse>({
+    pending_jobs: 0,
+    processing_jobs: 0,
+    failed_jobs: 0,
+    completed_jobs: 0,
+    max_queue_capacity: 50,
+    queue_utilization_pct: 0,
+    disk_used_mb: 0,
+    status: "healthy",
+  });
   const [maxUploads, setMaxUploads] = useState("5");
   const [timeWindow, setTimeWindow] = useState("10");
-  const [maxFileSize, setMaxFileSize] = useState("200");
+  const [maxFileSize, setMaxFileSize] = useState("100");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [logFilter, setLogFilter] = useState("Tất cả");
   const [logRows, setLogRows] = useState(LOG_ROWS);
+  const [lastUpdated, setLastUpdated] = useState(() =>
+    new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+  );
 
-  useEffect(() => {
-    let mounted = true;
+  const loadData = useCallback(() => {
     adminService.getConfig().then((cfg) => {
-      if (mounted) {
-        setMaxUploads(String(cfg.max_uploads_per_window || 5));
-        setTimeWindow(String(cfg.rate_limit_window_minutes || 10));
-        setMaxFileSize(String(cfg.max_file_size_mb || 200));
-      }
+      setFullConfig(cfg);
+      setMaxUploads(String(cfg.max_uploads_per_window || 5));
+      setTimeWindow(String(cfg.rate_limit_window_minutes || 10));
+      setMaxFileSize(String(cfg.max_file_size_mb || 100));
+    });
+
+    adminService.getSystemStatus().then((st) => {
+      setSystemStatus(st);
     });
 
     adminService.getLogs({ limit: 6 }).then((logs) => {
-      if (mounted && logs.length > 0) {
+      setLastUpdated(
+        new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      );
+      if (logs.length > 0) {
         setLogRows(
           logs.map((l) => ({
             ts: new Date(l.timestamp).toLocaleTimeString("vi-VN", {
@@ -228,36 +248,39 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
               : "primary") as "danger" | "success" | "primary",
             size:
               l.details && l.details.includes("MB")
-                ? l.details.match(/\d+\s?MB/)?.[0] || "48 MB"
+                ? l.details.match(/\d+(\.\d+)?\s?MB/)?.[0] || "—"
                 : "—",
-            duration: l.duration || "1.2s",
+            duration: l.duration || "—",
           }))
         );
       }
     });
-
-    return () => {
-      mounted = false;
-    };
   }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   async function handleSave() {
     setSaving(true);
     try {
-      await adminService.updateConfig({
+      const payload: AdminSystemConfig = {
+        min_eye_contact_pct: fullConfig?.min_eye_contact_pct ?? 70,
+        ideal_wpm_min: fullConfig?.ideal_wpm_min ?? 130,
+        ideal_wpm_max: fullConfig?.ideal_wpm_max ?? 160,
+        max_filler_words_allowed: fullConfig?.max_filler_words_allowed ?? 4,
+        weights: fullConfig?.weights,
         max_uploads_per_window: parseInt(maxUploads, 10) || 5,
         rate_limit_window_minutes: parseInt(timeWindow, 10) || 10,
-        max_file_size_mb: parseInt(maxFileSize, 10) || 200,
-        min_eye_contact_pct: 70,
-        ideal_wpm_min: 130,
-        ideal_wpm_max: 160,
-        max_filler_words_allowed: 4,
-      });
+        max_file_size_mb: parseInt(maxFileSize, 10) || 100,
+      };
+      const updated = await adminService.updateConfig(payload);
+      setFullConfig(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
+      loadData();
     } catch {
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
+      setSaved(false);
     } finally {
       setSaving(false);
     }
@@ -288,8 +311,8 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
           </div>
 
           <div className="flex items-center gap-3 text-[12px] text-[#69766F]">
-            <span className="font-mono hidden sm:inline">Cập nhật: 14:32:01</span>
-            <Button variant="secondary" size="sm">
+            <span className="font-mono hidden sm:inline">Cập nhật: {lastUpdated}</span>
+            <Button variant="secondary" size="sm" onClick={loadData}>
               Làm mới
             </Button>
           </div>
@@ -343,10 +366,25 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
               {/* Standard Stat Trio */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 {[
-                  { label: "Tác vụ chờ", value: 12, spark: [3, 5, 8, 12, 10, 12] },
-                  { label: "Worker đang chạy", value: 4, spark: [4, 4, 3, 4, 4, 4] },
-                  { label: "Tác vụ lỗi", value: 0, spark: [1, 0, 1, 0, 0, 0] },
-                ].map(({ label, value, spark }) => (
+                  {
+                    label: "Tác vụ chờ",
+                    value: systemStatus.pending_jobs,
+                    pct: Math.min(100, systemStatus.pending_jobs * 10),
+                    spark: [0, 1, 2, 1, systemStatus.pending_jobs, systemStatus.pending_jobs],
+                  },
+                  {
+                    label: "Đang xử lý",
+                    value: systemStatus.processing_jobs,
+                    pct: Math.min(100, systemStatus.processing_jobs * 25),
+                    spark: [0, 1, 1, 2, systemStatus.processing_jobs, systemStatus.processing_jobs],
+                  },
+                  {
+                    label: "Tác vụ lỗi",
+                    value: systemStatus.failed_jobs,
+                    pct: Math.min(100, systemStatus.failed_jobs * 20),
+                    spark: [0, 0, 1, 0, systemStatus.failed_jobs, systemStatus.failed_jobs],
+                  },
+                ].map(({ label, value, pct, spark }) => (
                   <div
                     key={label}
                     className="bg-[#F5F7F6]/60 border border-[#DCE5DF] rounded-xl p-4 flex flex-col justify-between gap-3"
@@ -360,11 +398,11 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
                           {value}
                         </p>
                       </div>
-                      <Donut pct={value === 0 ? 0 : value === 4 ? 40 : 60} />
+                      <Donut pct={pct} />
                     </div>
                     <div className="flex items-center justify-between pt-1 border-t border-[#DCE5DF]/60">
                       <Sparkline data={spark} color="#276749" />
-                      <span className="text-[10px] text-[#69766F] font-mono">24h</span>
+                      <span className="text-[10px] text-[#69766F] font-mono">Thực tế</span>
                     </div>
                   </div>
                 ))}
@@ -373,15 +411,17 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
               {/* Queue Utilization Bar */}
               <div className="space-y-1.5 pt-1">
                 <div className="flex justify-between text-[12px] font-medium text-[#69766F]">
-                  <span>Mức sử dụng hàng đợi</span>
+                  <span>
+                    Mức sử dụng hàng đợi · Lưu trữ video: {systemStatus.disk_used_mb} MB
+                  </span>
                   <span className="font-semibold text-[#24312B]">
-                    12 / 50 tối đa (24%)
+                    {systemStatus.pending_jobs + systemStatus.processing_jobs} / {systemStatus.max_queue_capacity} tối đa ({systemStatus.queue_utilization_pct}%)
                   </span>
                 </div>
                 <div className="h-1.5 bg-[#DCE5DF] rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[#276749] transition-all"
-                    style={{ width: "24%" }}
+                    style={{ width: `${Math.min(100, systemStatus.queue_utilization_pct)}%` }}
                   />
                 </div>
               </div>

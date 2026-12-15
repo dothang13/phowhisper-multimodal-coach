@@ -27,8 +27,14 @@ def get_ai_engine():
     if _ai_engine_instance is None:
         try:
             from ai_assessment_engine import MultimodalAIAssessmentEngine
-            logger.info(f"Đang khởi tạo MultimodalAIAssessmentEngine từ: {settings.SCRIPTS_DIR} (Weights: {settings.WEIGHTS_DIR})")
-            _ai_engine_instance = MultimodalAIAssessmentEngine(weights_dir=settings.WEIGHTS_DIR)
+            logger.info(
+                f"Đang khởi tạo MultimodalAIAssessmentEngine từ: {settings.SCRIPTS_DIR} "
+                f"(Weights: {settings.WEIGHTS_DIR} | ENABLE_ASR={settings.ENABLE_ASR})"
+            )
+            _ai_engine_instance = MultimodalAIAssessmentEngine(
+                enable_asr=settings.ENABLE_ASR,
+                weights_dir=settings.WEIGHTS_DIR,
+            )
             logger.info("MultimodalAIAssessmentEngine đã sẵn sàng!")
         except Exception as e:
             logger.exception(f"Lỗi khởi tạo MultimodalAIAssessmentEngine: {e}")
@@ -150,7 +156,9 @@ def format_ai_result_for_db(ai_result: Dict[str, Any], scenario: PresentationSce
         pitch_variation = "Giọng hơi đều, cần nhấn nhá thêm trọng âm"
 
     if isinstance(transcript_info, dict) and transcript_info.get("nonlexical_filler_count") is not None:
-        filler_count = max(0, int(transcript_info["nonlexical_filler_count"]))
+        nonlex = int(transcript_info.get("nonlexical_filler_count") or 0)
+        disc = int(transcript_info.get("discourse_filler_count") or 0)
+        filler_count = max(0, nonlex + disc)
     else:
         filler_count = max(0, int(round((100.0 - float(rubric.get("filler_control_score", 90.0))) * 0.12)))
     pause_count = max(1, int(round(duration_sec * 0.05)))
@@ -163,18 +171,26 @@ def format_ai_result_for_db(ai_result: Dict[str, Any], scenario: PresentationSce
         "duration_sec": round(duration_sec, 1)
     }
 
-    # 4. Transcript
+    # 4. Transcript (ưu tiên bản bóc băng nguyên văn từ PhoWhisper ASR nếu có)
     words_count = (
         int(transcript_info["whitespace_unit_count"])
         if isinstance(transcript_info, dict) and transcript_info.get("whitespace_unit_count") is not None
         else int(round(avg_wpm * (max(duration_sec, 1.0) / 60.0)))
     )
+    verbatim_text = (
+        str(transcript_info.get("transcript_verbatim", "")).strip()
+        if isinstance(transcript_info, dict)
+        else ""
+    )
+    fallback_summary_text = (
+        f"Bài thuyết trình dài {int(duration_sec)} giây với tốc độ phát âm trung bình {avg_wpm} từ/phút (WPM). "
+        f"Hệ thống ghi nhận tỷ lệ tương tác ánh mắt đạt {radar_scores['eye_contact']}%, "
+        f"kiểm soát tư thế đạt {radar_scores['body_language']}%, và tỷ lệ kiểm soát từ đệm đạt {radar_scores['filler_control']}%."
+    )
     transcript = {
-        "full_text": (
-            f"Bài thuyết trình dài {int(duration_sec)} giây với tốc độ phát âm trung bình {avg_wpm} từ/phút (WPM). "
-            f"Hệ thống ghi nhận tỷ lệ tương tác ánh mắt đạt {radar_scores['eye_contact']}%, "
-            f"kiểm soát tư thế đạt {radar_scores['body_language']}%, và tỷ lệ kiểm soát từ đệm đạt {radar_scores['filler_control']}%."
-        ),
+        "full_text": verbatim_text if verbatim_text else fallback_summary_text,
+        "source": transcript_info.get("source", "acoustic_syllable_envelope") if isinstance(transcript_info, dict) else "summary",
+        "segments": transcript_info.get("segments", []) if isinstance(transcript_info, dict) else [],
         "words_count": words_count,
         "duration_sec": round(duration_sec, 1),
         "shap_summary": shap.get("top_penalties", [])[:3]

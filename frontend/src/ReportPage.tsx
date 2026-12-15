@@ -4,6 +4,7 @@ import Sidebar, { UserRole } from "./Sidebar";
 import { Button, Card, Badge } from "./components/common";
 import { getReportBySessionId, DetailedSessionReport } from "./mocks/mockHistory";
 import { presentationService } from "./services";
+import { useAuth } from "./context/AuthContext";
 
 /* ── Dynamic Radar Chart ─────────────────────────────────────── */
 function RadarChart({
@@ -202,6 +203,7 @@ interface ReportPageProps {
 
 export default function ReportPage({ onNav, userRole }: ReportPageProps) {
   const { sessionId } = useParams<{ sessionId: string }>();
+  const { currentUser } = useAuth();
   const [report, setReport] = useState<DetailedSessionReport | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -214,6 +216,8 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
   const [videoError, setVideoError] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [useNativeControls, setUseNativeControls] = useState(false);
+  const [showCaptions, setShowCaptions] = useState(true);
+  const [copiedTranscript, setCopiedTranscript] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -237,9 +241,9 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
         const formattedDuration = `${String(durMinutes).padStart(2, "0")}:${String(durSecRemainder).padStart(2, "0")}`;
 
         const scenarioMap: Record<string, string> = {
-          ACADEMIC: "Bảo vệ đề án",
-          PITCHING: "Hội thảo / Pitching",
-          INTERVIEW: "Phỏng vấn việc làm",
+          ACADEMIC: "Bảo vệ đồ án",
+          PITCHING: "Gọi vốn (Pitching)",
+          INTERVIEW: "Hùng biện",
         };
         const emotionScore = data.radar_scores?.facial_expression ?? data.radar_scores?.pitch ?? 80;
         const volumeScore = data.radar_scores?.voice_energy ?? data.radar_scores?.pitch ?? 85;
@@ -257,9 +261,9 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
             year: "numeric",
           }),
           duration: formattedDuration,
-          context: (data.scenario && scenarioMap[data.scenario]) || "Bảo vệ đề án",
+          context: (data.scenario && scenarioMap[data.scenario]) || "Bảo vệ đồ án",
           overallScore: Math.round(data.total_score || 80),
-          trendScore: 3,
+          trendScore: Math.round(data.trend_score ?? 0),
           grade: (data.total_score || 80) >= 85 ? "Xuất sắc" : (data.total_score || 80) >= 70 ? "Tốt" : "Cần cải thiện",
           gradeDescription: data.badge_title || "Diễn giả Tiềm Năng",
           radarMetrics: {
@@ -292,6 +296,13 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
             typeof data.transcript?.full_text === "string"
               ? data.transcript.full_text
               : "Bản bóc băng lời nói đang được hoàn thiện...",
+          transcriptSource:
+            typeof data.transcript?.source === "string" ? data.transcript.source : undefined,
+          transcriptSegments: Array.isArray(data.transcript?.segments)
+            ? data.transcript.segments.filter(
+                (seg) => seg && typeof seg.text === "string" && seg.text.trim().length > 0
+              )
+            : [],
           strengths: {
             title: "Điểm mạnh",
             description: data.ai_feedback?.strengths?.join(". ") || "Giữ vững giao tiếp mắt tốt và phong thái đĩnh đạc.",
@@ -495,6 +506,138 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
     );
   }
 
+  const handleSeekToTime = (sec: number) => {
+    const safeSec = Math.max(0, sec);
+    if (videoRef.current) {
+      videoRef.current.currentTime = safeSec;
+      setCurrentTime(safeSec);
+      setPlayhead(videoDuration > 0 ? Math.min(100, (safeSec / videoDuration) * 100) : 0);
+      videoRef.current.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      setCurrentTime(safeSec);
+      setPlayhead(videoDuration > 0 ? Math.min(100, (safeSec / videoDuration) * 100) : 0);
+    }
+  };
+
+  const renderHighlightedTranscript = (text: string) => {
+    const fillerRegex =
+      /(?<![\p{L}\p{N}_])(ừm|ờ|à|ơ|ưm|thì là|kiểu như|nói chung là|tức là|nghĩa là)(?![\p{L}\p{N}_])/giu;
+    const parts = text.split(fillerRegex);
+    return parts.map((part, idx) =>
+      idx % 2 === 1 ? (
+        <mark
+          key={idx}
+          className="px-1 py-0.5 mx-0.5 rounded bg-[#FEF3C7] text-[#92400E] font-semibold"
+          title="Từ đệm phát hiện"
+        >
+          {part}
+        </mark>
+      ) : (
+        <span key={idx}>{part}</span>
+      )
+    );
+  };
+
+  const handleCopyTranscript = () => {
+    if (!report?.transcript) return;
+    navigator.clipboard?.writeText(report.transcript).then(() => {
+      setCopiedTranscript(true);
+      window.setTimeout(() => setCopiedTranscript(false), 2000);
+    });
+  };
+
+  const activeCaptionSegment = report?.transcriptSegments?.find(
+    (seg) => currentTime >= seg.start_sec && currentTime <= seg.end_sec + 0.5
+  );
+  const activeCaptionText =
+    activeCaptionSegment?.text ||
+    (report?.transcriptSegments && report.transcriptSegments.length > 0
+      ? report.transcriptSegments[0].text
+      : report?.transcript || "");
+
+  const handleExportPdf = () => {
+    if (!report) return;
+    const esc = (str: string) =>
+      String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const markersHtml =
+      report.timelineMarkers.length > 0
+        ? report.timelineMarkers
+            .map(
+              (m) =>
+                `<li><strong>${formatTime(m.timestamp ?? (m.pct / 100) * videoDuration)}</strong> (${esc(
+                  m.severity
+                )}): ${esc(m.label)}</li>`
+            )
+            .join("")
+        : "<li>Không ghi nhận mốc lỗi nổi bật.</li>";
+
+    const html = `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Báo cáo Đánh giá Thuyết trình - ${esc(report.title)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #24312B; margin: 28px; line-height: 1.55; }
+    h1 { color: #276749; font-size: 22px; margin-bottom: 4px; }
+    .meta { color: #69766F; font-size: 13px; margin-bottom: 20px; }
+    .score-box { display: flex; gap: 18px; align-items: center; padding: 14px 18px; border: 1px solid #DCE5DF; border-radius: 10px; background: #F5F7F6; margin-bottom: 20px; }
+    .score-num { font-size: 36px; font-weight: 700; color: #276749; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .card { border: 1px solid #DCE5DF; border-radius: 8px; padding: 12px; }
+    .card .label { font-size: 11px; color: #69766F; text-transform: uppercase; }
+    .card .val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    h2 { font-size: 15px; color: #276749; border-bottom: 1px solid #DCE5DF; padding-bottom: 4px; margin-top: 20px; }
+    ul { padding-left: 18px; }
+    li { margin-bottom: 4px; font-size: 13px; }
+    p { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>${esc(report.title)}</h1>
+  <div class="meta">Ngữ cảnh: ${esc(report.context)} · Ngày: ${esc(report.date)} · Thời lượng: ${esc(report.duration)}</div>
+  <div class="score-box">
+    <div class="score-num">${report.overallScore}/100</div>
+    <div>
+      <div style="font-weight:700;font-size:15px;">${esc(report.grade)} — ${esc(report.gradeDescription)}</div>
+      <div style="font-size:12px;color:#69766F;">Báo cáo phân tích kỹ năng thuyết trình đa phương thức (PBL6 AI Coach)</div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="label">Giao tiếp mắt</div><div class="val">${report.rawMetrics.eyeContact}%</div></div>
+    <div class="card"><div class="label">Tốc độ nói</div><div class="val">${report.rawMetrics.wpm} WPM</div></div>
+    <div class="card"><div class="label">Từ đệm phát hiện</div><div class="val">${report.rawMetrics.fillerWords} từ</div></div>
+  </div>
+  <h2>Nhận xét từ AI Coach</h2>
+  <p><strong>${esc(report.strengths.title)}:</strong> ${esc(report.strengths.description)}</p>
+  <p><strong>${esc(report.improvements.title)}:</strong> ${esc(report.improvements.description)}</p>
+  <p><strong>${esc(report.recommendation.title)}:</strong> ${esc(report.recommendation.description)}</p>
+  <h2>Các mốc thời gian cần lưu ý</h2>
+  <ul>${markersHtml}</ul>
+  <h2>Nội dung tóm tắt / Transcript</h2>
+  <p>${esc(report.transcript)}</p>
+</body>
+</html>`;
+
+    const printWin = window.open("", "_blank", "width=900,height=700");
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => {
+        printWin.print();
+      }, 250);
+    } else {
+      window.print();
+    }
+  };
+
   return (
     <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
       <Sidebar userRole={userRole} activeItem="history" onNav={onNav} />
@@ -537,6 +680,7 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
           <Button
             variant="secondary"
             size="sm"
+            onClick={handleExportPdf}
             leftIcon={
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
                 <path
@@ -585,6 +729,38 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                   {/* Lớp gradient đáy - chỉ ở 1/3 dưới để text và thanh điều khiển dễ đọc, không che mờ video */}
                   {!useNativeControls && (
                     <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none z-10" />
+                  )}
+
+                  {/* Nút bật/tắt phụ đề trực tiếp (CC) góc trên phải khung video */}
+                  {!videoError && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowCaptions((v) => !v);
+                      }}
+                      title={showCaptions ? "Ẩn bản ghi lời nói trên video" : "Hiện bản ghi lời nói trên video"}
+                      className={`absolute top-3 right-3 z-20 px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-wide border transition-all cursor-pointer backdrop-blur-sm ${
+                        showCaptions
+                          ? "bg-[#276749]/90 text-white border-white/30"
+                          : "bg-black/55 text-white/75 border-white/20 hover:bg-black/75"
+                      }`}
+                    >
+                      CC {showCaptions ? "BẬT" : "TẮT"}
+                    </button>
+                  )}
+
+                  {/* Phụ đề / Bản ghi lời nói trực tiếp trên khung Video */}
+                  {showCaptions && !videoError && activeCaptionText && (
+                    <div
+                      className={`absolute inset-x-4 z-20 flex justify-center pointer-events-none ${
+                        useNativeControls ? "bottom-14" : "bottom-16"
+                      }`}
+                    >
+                      <div className="max-w-[92%] px-3.5 py-2 rounded-xl bg-black/75 backdrop-blur-sm text-white text-[13px] leading-snug text-center shadow-lg border border-white/10 line-clamp-2">
+                        {activeCaptionText}
+                      </div>
+                    </div>
                   )}
 
                   {/* Nút Play to ở tâm khi video dừng - Trong suốt không phủ rèm đen */}
@@ -917,17 +1093,66 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
 
             {/* Speech Transcript */}
             <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[12px] font-semibold text-[#69766F] uppercase tracking-wider">
-                  Bản ghi lời nói (Transcript)
-                </p>
-                <Badge variant={report.rawMetrics.fillerWords > 6 ? "warning" : "success"}>
-                  Phát hiện {report.rawMetrics.fillerWords} từ đệm
-                </Badge>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <p className="text-[12px] font-semibold text-[#69766F] uppercase tracking-wider">
+                    Bản ghi lời nói (Transcript)
+                  </p>
+                  {report.transcriptSource && (
+                    <Badge variant="neutral">
+                      {report.transcriptSource === "phowhisper_lora_asr"
+                        ? "PhoWhisper ASR"
+                        : report.transcriptSource === "gemini_audio_asr"
+                        ? "Gemini Audio ASR"
+                        : "Tóm tắt âm học"}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={report.rawMetrics.fillerWords > 6 ? "warning" : "success"}>
+                    Phát hiện {report.rawMetrics.fillerWords} từ đệm
+                  </Badge>
+                  <button
+                    type="button"
+                    onClick={handleCopyTranscript}
+                    className="text-[11.5px] font-medium px-2.5 py-1 rounded-lg border border-[#DCE5DF] text-[#69766F] hover:text-[#24312B] hover:bg-[#F5F7F6] transition-colors cursor-pointer"
+                  >
+                    {copiedTranscript ? "✓ Đã sao chép" : "Sao chép"}
+                  </button>
+                </div>
               </div>
-              <p className="text-[13px] text-[#24312B] leading-relaxed">
-                {report.transcript}
-              </p>
+
+              {report.transcriptSegments && report.transcriptSegments.length > 0 ? (
+                <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                  {report.transcriptSegments.map((seg, idx) => {
+                    const isActive =
+                      currentTime >= seg.start_sec && currentTime <= seg.end_sec + 0.5;
+                    return (
+                      <button
+                        key={`${seg.start_sec}-${idx}`}
+                        type="button"
+                        onClick={() => handleSeekToTime(seg.start_sec)}
+                        className={`w-full text-left flex items-start gap-3 px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-[#E8F1EB] border-[#276749]/40 text-[#24312B]"
+                            : "bg-[#F5F7F6]/60 border-transparent hover:bg-[#F5F7F6] hover:border-[#DCE5DF]"
+                        }`}
+                      >
+                        <span className="font-mono text-[11px] font-semibold text-[#276749] bg-white border border-[#DCE5DF] rounded-md px-1.5 py-0.5 flex-shrink-0 mt-0.5">
+                          {formatTime(seg.start_sec)}
+                        </span>
+                        <span className="text-[13px] leading-relaxed text-[#24312B]">
+                          {renderHighlightedTranscript(seg.text)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-[13px] text-[#24312B] leading-relaxed">
+                  {renderHighlightedTranscript(report.transcript)}
+                </p>
+              )}
             </Card>
           </div>
 
@@ -976,12 +1201,39 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                     Xếp hạng theo thang đo AI Coach
                   </p>
                 </div>
-                {report.trendScore !== null && (
-                  <div className="ml-auto font-medium text-[#276749] text-right whitespace-nowrap">
-                    {report.trendScore >= 0 ? "+" : ""}{report.trendScore} điểm
+                {report.trendScore !== null && report.trendScore !== 0 && (
+                  <div
+                    className={`ml-auto font-medium text-right whitespace-nowrap ${
+                      report.trendScore > 0 ? "text-[#276749]" : "text-[#C24141]"
+                    }`}
+                  >
+                    {report.trendScore > 0 ? "+" : ""}
+                    {report.trendScore} điểm
                   </div>
                 )}
               </div>
+
+              {/* Target WPM Comparison */}
+              {currentUser?.targetWpm && (
+                <div className="flex items-center justify-between text-[11.5px] px-3 py-2 rounded-lg bg-[#F5F7F6]/70 border border-[#DCE5DF]">
+                  <span className="text-[#69766F]">
+                    Tốc độ thực tế: <strong className="text-[#24312B]">{report.rawMetrics.wpm} WPM</strong> (Mục tiêu: {currentUser.targetWpm} WPM)
+                  </span>
+                  <span
+                    className={`font-semibold ${
+                      Math.abs(report.rawMetrics.wpm - currentUser.targetWpm) <= 15
+                        ? "text-[#276749]"
+                        : "text-[#B7791F]"
+                    }`}
+                  >
+                    {Math.abs(report.rawMetrics.wpm - currentUser.targetWpm) <= 15
+                      ? "Đạt mục tiêu"
+                      : `${report.rawMetrics.wpm > currentUser.targetWpm ? "+" : ""}${
+                          report.rawMetrics.wpm - currentUser.targetWpm
+                        } WPM`}
+                  </span>
+                </div>
+              )}
             </Card>
 
             {/* 2. NHỮNG ĐIỂM LÀM TỐT */}

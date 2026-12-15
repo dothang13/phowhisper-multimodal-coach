@@ -210,14 +210,14 @@ export default function DashboardPage({
   const recentSessions = stats
     ? (stats.recent_sessions || []).map((r) => {
         const scenarioMap: Record<string, string> = {
-          ACADEMIC: "Bảo vệ đề án",
-          PITCHING: "Hội thảo",
-          INTERVIEW: "Phỏng vấn việc làm",
+          ACADEMIC: "Bảo vệ đồ án",
+          PITCHING: "Gọi vốn (Pitching)",
+          INTERVIEW: "Hùng biện",
         };
         return {
           id: r.id,
           title: r.title,
-          context: (r.scenario && scenarioMap[r.scenario]) || "Bảo vệ đề án",
+          context: (r.scenario && scenarioMap[r.scenario]) || "Bảo vệ đồ án",
           date: r.date,
           duration: r.duration || "00:00",
           score: r.score,
@@ -250,7 +250,7 @@ export default function DashboardPage({
             {/* Quick Actions */}
             <div className="flex items-center gap-2.5 flex-wrap">
               <Button
-                variant="secondary"
+                variant="primary"
                 size="sm"
                 onClick={() => onNav("upload")}
                 leftIcon={
@@ -266,14 +266,6 @@ export default function DashboardPage({
                 }
               >
                 Tải video lên
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => onNav("studio")}
-                leftIcon={<span className="text-base font-bold leading-none">+</span>}
-              >
-                Luyện tập Studio
               </Button>
             </div>
           </div>
@@ -403,12 +395,12 @@ export default function DashboardPage({
                     Bạn chưa có phiên luyện tập nào
                   </p>
                   <p className="text-[12px] text-[#69766F] max-w-sm mx-auto">
-                    Hãy bắt đầu ghi hình trong Studio hoặc tải video lên để AI phân tích giao tiếp mắt, tốc độ nói và cử chỉ.
+                    Hãy tải video thuyết trình lên để AI phân tích giao tiếp mắt, tốc độ nói, bản ghi lời nói và cử chỉ.
                   </p>
                 </div>
                 <div className="flex items-center justify-center gap-3 pt-2">
-                  <Button variant="primary" size="sm" onClick={() => onNav("studio")}>
-                    Vào Studio luyện tập
+                  <Button variant="primary" size="sm" onClick={() => onNav("upload")}>
+                    Tải video lên ngay
                   </Button>
                 </div>
               </Card>

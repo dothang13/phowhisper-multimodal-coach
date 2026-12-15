@@ -36,3 +36,35 @@ async def test_user_registration_flow():
         assert profile_resp.status_code == 200
         profile_data = profile_resp.json()
         assert profile_data["email"] == test_email
+
+        # Update profile name
+        update_resp = await ac.patch(
+            "/api/v1/auth/me",
+            headers=headers,
+            json={"full_name": "Nguyen Van B"}
+        )
+        assert update_resp.status_code == 200
+        assert update_resp.json()["full_name"] == "Nguyen Van B"
+
+        # Change password (wrong current password -> 400)
+        bad_pwd = await ac.post(
+            "/api/v1/auth/change-password",
+            headers=headers,
+            json={"current_password": "wrongpassword", "new_password": "NewPassword@123"}
+        )
+        assert bad_pwd.status_code == 400
+
+        # Change password (valid -> 200)
+        ok_pwd = await ac.post(
+            "/api/v1/auth/change-password",
+            headers=headers,
+            json={"current_password": "securepassword123", "new_password": "NewPassword@123"}
+        )
+        assert ok_pwd.status_code == 200
+
+        # Login with new password succeeds
+        relogin = await ac.post(
+            "/api/v1/auth/login",
+            json={"email": test_email, "password": "NewPassword@123"}
+        )
+        assert relogin.status_code == 200

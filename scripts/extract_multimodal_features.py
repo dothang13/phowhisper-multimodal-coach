@@ -611,7 +611,126 @@ class AudioFeatureExtractor65D:
             print(f"[!] Lỗi khi chạy ASR chunking: {e}")
             return None
 
-    def process_audio(self, wav_path):
+    def _transcribe_with_gemini_if_available(self, wav_path, duration_sec, api_key=None):
+        """
+        Bóc băng lời nói tiếng Việt (kèm mốc thời gian & từ đệm) qua Gemini Multimodal Audio API
+        khi PhoWhisper cục bộ chưa được bật hoặc thiếu GPU/torch.
+        """
+        eff_key = api_key or os.getenv("GEMINI_API_KEY")
+        if not eff_key or not os.path.exists(wav_path):
+            return None
+        try:
+            file_size = os.path.getsize(wav_path)
+            if file_size > 18 * 1024 * 1024:
+                print(f"[!] File WAV quá lớn ({file_size / 1048576:.1f}MB) cho Gemini inline ASR, bỏ qua.")
+                return None
+
+            import base64
+            import urllib.request
+
+            with open(wav_path, "rb") as f:
+                audio_b64 = base64.b64encode(f.read()).decode("ascii")
+
+            model_id = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={eff_key}"
+            prompt = (
+                f"Hãy chép nguyên văn (verbatim transcript) toàn bộ lời nói tiếng Việt trong đoạn âm thanh dài {duration_sec:.1f} giây này. "
+                "Giữ nguyên các từ đệm như 'ờ', 'à', 'ừm', 'thì là', 'kiểu như' nếu người nói phát âm. "
+                "Chia thành các câu/đoạn ngắn (khoảng 5-15 giây mỗi đoạn) kèm mốc thời gian chính xác.\n"
+                "Trả về DUY NHẤT 1 JSON object đúng định dạng sau (không kèm giải thích):\n"
+                "{\n"
+                '  "transcript_verbatim": "Toàn bộ lời nói nguyên văn",\n'
+                '  "segments": [\n'
+                '    {"start_sec": 0.0, "end_sec": 8.5, "text": "Câu nói đoạn 1"}\n'
+                "  ]\n"
+                "}"
+            )
+            payload = {
+                "contents": [
+                    {
+                        "parts": [
+                            {"text": prompt},
+                            {"inline_data": {"mime_type": "audio/wav", "data": audio_b64}},
+                        ]
+                    }
+                ],
+                "generationConfig": {"temperature": 0.1, "maxOutputTokens": 2048},
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                res_body = json.loads(resp.read().decode("utf-8"))
+                raw_text = res_body["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if raw_text.startswith("```json"):
+                    raw_text = raw_text[7:]
+                if raw_text.startswith("```"):
+                    raw_text = raw_text[3:]
+                if raw_text.endswith("```"):
+                    raw_text = raw_text[:-3]
+                parsed = json.loads(raw_text.strip())
+
+            raw_segments = parsed.get("segments", [])
+            segments = []
+            full_texts = []
+            filler_events = []
+            ev_idx = 1
+
+            for seg in raw_segments:
+                if not isinstance(seg, dict):
+                    continue
+                txt = str(seg.get("text", "")).strip()
+                if not txt:
+                    continue
+                t0 = max(0.0, float(seg.get("start_sec", 0.0)))
+                t1 = min(duration_sec, max(t0 + 0.5, float(seg.get("end_sec", t0 + 5.0))))
+                segments.append({"start_sec": round(t0, 2), "end_sec": round(t1, 2), "text": txt})
+                full_texts.append(txt)
+
+                ev_list, _, _ = detect_filler_events_in_text(txt)
+                for ev in ev_list:
+                    rel_ratio = ev["char_start"] / max(len(txt), 1)
+                    est_start = t0 + rel_ratio * (t1 - t0)
+                    filler_events.append({
+                        "evidence_id": f"ev_aud_filler_{ev_idx:02d}",
+                        "type": ev["type"],
+                        "surface": ev["surface"],
+                        "channel": "audio",
+                        "start_ms": int(round(est_start * 1000)),
+                        "end_ms": int(round((est_start + 0.45) * 1000)),
+                        "duration_sec": 0.45,
+                        "measured_value": 1.0,
+                        "unit": "event",
+                        "description": f"Phát hiện từ đệm '{ev['surface']}' ({ev['type']})",
+                    })
+                    ev_idx += 1
+
+            full_transcript = str(parsed.get("transcript_verbatim", "")).strip() or " ".join(full_texts).strip()
+            if not full_transcript:
+                return None
+
+            if not segments:
+                segments = [{"start_sec": 0.0, "end_sec": round(duration_sec, 2), "text": full_transcript}]
+
+            _, nonlex_cnt, disc_cnt = detect_filler_events_in_text(full_transcript)
+            whitespace_units = len(re.findall(r"\S+", re.sub(r"[,\.\!\?\;\:\"\(\)\[\]\-]+", " ", full_transcript)))
+            return {
+                "source": "gemini_audio_asr",
+                "tokenizer_version": f"gemini_{model_id}",
+                "transcript_verbatim": full_transcript,
+                "segments": segments,
+                "whitespace_unit_count": whitespace_units,
+                "filler_events": filler_events,
+                "nonlexical_filler_count": nonlex_cnt,
+                "discourse_filler_count": disc_cnt,
+            }
+        except Exception as e:
+            print(f"[!] Gemini Audio ASR không khả dụng ({e}), chuyển về ước lượng âm học.")
+            return None
+
+    def process_audio(self, wav_path, gemini_api_key=None):
         audio, sr = sf.read(wav_path, dtype='float32')
         if len(audio.shape) > 1:
             audio = np.mean(audio, axis=1)
@@ -763,16 +882,18 @@ class AudioFeatureExtractor65D:
         voiced_minutes = max(minutes * (1.0 - pause_ratio), 0.15)
 
         asr_res = self._transcribe_chunks_if_enabled(audio, sr)
-        if asr_res and asr_res["whitespace_unit_count"] > 5:
+        if not asr_res:
+            asr_res = self._transcribe_with_gemini_if_available(wav_path, duration_sec, api_key=gemini_api_key)
+        if asr_res and asr_res["whitespace_unit_count"] > 3:
             whitespace_wpm = float(np.clip(asr_res["whitespace_unit_count"] / minutes, 60.0, 210.0))
             articulation_wpm = float(np.clip(asr_res["whitespace_unit_count"] / voiced_minutes, 75.0, 240.0))
             total_filler_events = asr_res["nonlexical_filler_count"] + asr_res["discourse_filler_count"]
             filler_per_min = float(np.clip(total_filler_events / minutes, 0.0, 15.0))
             audio_events.extend(asr_res["filler_events"])
             self.last_transcript_info = {
-                "source": "phowhisper_lora_asr",
+                "source": asr_res.get("source", "phowhisper_lora_asr"),
                 "rate_unit": "whitespace_units_per_minute",
-                "tokenizer_version": "phowhisper_vi_v1",
+                "tokenizer_version": asr_res.get("tokenizer_version", "phowhisper_vi_v1"),
                 "count_policy": "event_word_boundary",
                 **asr_res
             }

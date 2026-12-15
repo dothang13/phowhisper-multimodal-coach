@@ -7,6 +7,9 @@ class PresentationCreate(BaseModel):
     title: Optional[str] = "Bài thuyết trình chưa đặt tên"
     scenario: PresentationScenario = PresentationScenario.ACADEMIC
 
+class PresentationTitleUpdate(BaseModel):
+    title: str
+
 class PresentationUploadResponse(BaseModel):
     id: int
     title: str
@@ -55,6 +58,7 @@ class AnalysisReportResponse(BaseModel):
     scenario: Optional[PresentationScenario] = None
     video_url: str
     total_score: float
+    trend_score: Optional[float] = 0.0
     badge_title: str
     radar_scores: RadarScores
     timeline_errors: List[TimelineErrorItem]

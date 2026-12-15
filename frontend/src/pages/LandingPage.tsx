@@ -255,7 +255,7 @@ export default function LandingPage({
                 <div className="flex items-center gap-2">
                   <CheckIcon />
                   <span className="text-[13px] font-medium text-[#24312B]">
-                    Ghi hình trực tiếp qua webcam
+                    Bóc băng lời nói &amp; phát hiện từ đệm
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -369,13 +369,13 @@ export default function LandingPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card className="p-5 space-y-2 border-[#DCE5DF] bg-[#F5F7F6]/40">
-              <span className="text-2xl">📹</span>
+              <span className="text-2xl">🎯</span>
               <h3 className="text-[14.5px] font-bold text-[#24312B]">
-                Studio Ghi hình Trực tiếp
+                Đánh giá theo 3 bối cảnh
               </h3>
               <p className="text-[12px] text-[#69766F] leading-relaxed">
-                Tích hợp máy nhắc chữ (teleprompter), bộ đếm thời gian và nhận
-                diện cử chỉ khuôn mặt qua MediaPipe ngay trên trình duyệt.
+                Tùy chỉnh trọng số chấm điểm và phản hồi AI Coach riêng cho
+                Bảo vệ đồ án, Gọi vốn (Pitching) và Hùng biện.
               </p>
             </Card>
 

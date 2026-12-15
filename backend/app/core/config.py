@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     SCRIPTS_DIR: str = DEFAULT_SCRIPTS_DIR
     TEMP_EVAL_DIR: str = DEFAULT_TEMP_DIR
     AI_SAMPLE_FPS: float = 1.5
+    ENABLE_ASR: bool = True
     GEMINI_API_KEY: Optional[str] = None
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")

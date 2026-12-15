@@ -55,12 +55,19 @@ export interface AnalysisReportResponse {
   scenario?: PresentationScenario;
   video_url: string;
   total_score: number;
+  trend_score?: number;
   badge_title: string;
   radar_scores: RadarScores;
   timeline_errors: TimelineErrorItem[];
   audio_metrics: AudioMetrics;
   transcript: {
     full_text?: string;
+    source?: string;
+    segments?: Array<{
+      start_sec: number;
+      end_sec: number;
+      text: string;
+    }>;
     words_count?: number;
     [key: string]: unknown;
   };
@@ -202,6 +209,29 @@ export const presentationService = {
    */
   async getDashboardStats(): Promise<DashboardStatsResponse> {
     return apiClient.get<DashboardStatsResponse>("/presentations/dashboard-stats");
+  },
+
+  /**
+   * Đổi tiêu đề một phiên thuyết trình
+   */
+  async updateTitle(presentationId: number | string, title: string): Promise<PresentationUploadResponse> {
+    return apiClient.patch<PresentationUploadResponse>(`/presentations/${presentationId}`, {
+      title: title.trim(),
+    });
+  },
+
+  /**
+   * Xóa một phiên thuyết trình và file video liên quan
+   */
+  async deletePresentation(presentationId: number | string): Promise<void> {
+    await apiClient.delete(`/presentations/${presentationId}`);
+  },
+
+  /**
+   * Yêu cầu phân tích lại một phiên thuyết trình bị lỗi
+   */
+  async retryPresentation(presentationId: number | string): Promise<PresentationUploadResponse> {
+    return apiClient.post<PresentationUploadResponse>(`/presentations/${presentationId}/retry`);
   },
 
   /**

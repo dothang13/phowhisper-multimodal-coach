@@ -25,3 +25,9 @@ imageio-ffmpeg>=0.4.9
 opencv-python-headless>=4.9.0
 numpy>=1.24.0,<2.0.0
 pandas>=2.0.0
+
+# Vietnamese Speech-to-Text (Whisper / PhoWhisper LoRA)
+torch>=2.1.0
+transformers>=4.40.0
+peft>=0.10.0
+accelerate>=0.28.0

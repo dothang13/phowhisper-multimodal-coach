@@ -86,3 +86,14 @@ export interface AdminLogsResponse {
   total: number;
   items: ServerLogItem[];
 }
+
+export interface AdminSystemStatusResponse {
+  pending_jobs: number;
+  processing_jobs: number;
+  failed_jobs: number;
+  completed_jobs: number;
+  max_queue_capacity: number;
+  queue_utilization_pct: number;
+  disk_used_mb: number;
+  status: string;
+}
