@@ -142,10 +142,12 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
     }
 
     let isSubscribed = true;
+    let consecutiveErrors = 0;
     const pollInterval = window.setInterval(async () => {
       try {
         const data = await presentationService.getStatus(presentationId);
         if (!isSubscribed) return;
+        consecutiveErrors = 0;
 
         if (data.status === "PROCESSING") {
           setProgress(Math.max(data.progress_percentage, 15));
@@ -160,9 +162,16 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
           window.clearInterval(pollInterval);
           setErrorMessage(data.error_message || "Quá trình phân tích bài thuyết trình thất bại.");
         }
-      } catch (err) {
-        console.warn("[AnalyzingPage] Polling failed, switching to local increment:", err);
-        setProgress((p) => Math.min(p + 5, 95));
+      } catch (err: any) {
+        consecutiveErrors += 1;
+        console.warn("[AnalyzingPage] Polling failed:", err);
+        const status = err?.status;
+        if (status === 401 || status === 403 || status === 404 || consecutiveErrors >= 3) {
+          window.clearInterval(pollInterval);
+          setErrorMessage(
+            err?.message || "Không thể kết nối máy chủ để theo dõi tiến trình phân tích. Vui lòng thử lại."
+          );
+        }
       }
     }, 1500);
 

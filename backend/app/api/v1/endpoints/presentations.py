@@ -8,7 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.core.config import settings
-from app.api.v1.endpoints.auth import get_current_user
+from app.api.v1.endpoints.auth import get_current_user, get_user_from_token_or_query
 from app.models.user import User
 from app.models.presentation import Presentation, PresentationStatus, PresentationScenario, AnalysisResult
 from app.schemas.presentation import (
@@ -26,6 +26,25 @@ from app.services.video_stream import stream_video_partial, get_video_media_type
 router = APIRouter(prefix="/presentations", tags=["Presentations"])
 
 ALLOWED_EXTENSIONS = {".mp4", ".webm", ".avi", ".mov"}
+
+def _extract_duration_sec(res: AnalysisResult | None, default: float = 0.0) -> float:
+    if not res:
+        return default
+    if isinstance(res.audio_metrics, dict) and res.audio_metrics.get("duration_sec"):
+        return float(res.audio_metrics["duration_sec"])
+    if isinstance(res.transcript, dict) and res.transcript.get("duration_sec"):
+        return float(res.transcript["duration_sec"])
+    if res.timeline_errors and len(res.timeline_errors) > 0:
+        max_ts = max([float(e.get("timestamp", 0)) for e in res.timeline_errors] + [0.0])
+        if max_ts > 10:
+            return round(max_ts * 1.1, 1)
+    return default
+
+def _format_duration_mmss(duration_sec: float) -> str:
+    total_sec = max(0, int(round(duration_sec)))
+    minutes = total_sec // 60
+    seconds = total_sec % 60
+    return f"{minutes:02d}:{seconds:02d}"
 
 @router.post("/upload", response_model=PresentationUploadResponse, status_code=status.HTTP_202_ACCEPTED)
 async def upload_presentation_video(
@@ -101,13 +120,14 @@ async def get_presentation_history(
     history_items = []
     for p in presentations:
         res = p.analysis_result
+        dur_sec = _extract_duration_sec(res, default=0.0)
         history_items.append(
             PresentationHistoryItem(
                 id=p.id,
                 title=p.title,
                 scenario=p.scenario,
                 status=p.status,
-                duration="04:32",
+                duration=_format_duration_mmss(dur_sec) if dur_sec > 0 else "00:00",
                 created_at=p.created_at,
                 total_score=res.total_score if res else None,
                 eye_contact_score=res.radar_scores.get("eye_contact") if (res and res.radar_scores) else None,
@@ -136,12 +156,13 @@ async def get_dashboard_stats(
     if total_sessions > 0:
         scores = [p.analysis_result.total_score for p in completed_sessions]
         average_score = round(sum(scores) / total_sessions, 1)
-        total_practice_minutes = int(total_sessions * 4.5)
+        total_sec_sum = sum(_extract_duration_sec(p.analysis_result, default=0.0) for p in completed_sessions)
+        total_practice_minutes = max(1, int(round(total_sec_sum / 60.0))) if total_sec_sum > 0 else 0
 
         if len(scores) >= 2:
-            improvement = int(scores[0] - scores[-1])
+            improvement = int(round(scores[0] - scores[-1]))
         else:
-            improvement = 5
+            improvement = 0
 
         skill_sums = {"Giao tiếp mắt": 0.0, "Ngôn ngữ cơ thể": 0.0, "Tốc độ nói": 0.0, "Âm lượng & Ngữ điệu": 0.0, "Nội dung": 0.0}
         for p in completed_sessions:
@@ -155,7 +176,7 @@ async def get_dashboard_stats(
     else:
         average_score = 0.0
         total_practice_minutes = 0
-        top_skill = "Giao tiếp mắt"
+        top_skill = "Chưa có dữ liệu"
         improvement = 0
 
     if total_sessions > 0:
@@ -171,23 +192,19 @@ async def get_dashboard_stats(
             WeeklyTrendItem(label="Tuần 4", score=s4, sessions=max(1, total_sessions), topSkill=top_skill),
         ]
     else:
-        weekly_trends = [
-            WeeklyTrendItem(label="Tuần 1", score=68, sessions=2, topSkill="Tốc độ nói"),
-            WeeklyTrendItem(label="Tuần 2", score=74, sessions=3, topSkill="Âm điệu giọng"),
-            WeeklyTrendItem(label="Tuần 3", score=79, sessions=4, topSkill="Ngôn ngữ cơ thể"),
-            WeeklyTrendItem(label="Tuần 4", score=85, sessions=3, topSkill="Giao tiếp mắt"),
-        ]
+        weekly_trends = []
 
     recent_sessions = []
     for p in presentations[:5]:
         res = p.analysis_result
         date_str = p.created_at.strftime("%d Th%m, %Y") if p.created_at else "Hôm nay"
+        dur_sec = _extract_duration_sec(res, default=0.0)
         recent_sessions.append(
             RecentSessionItem(
                 id=p.id,
                 title=p.title,
                 date=date_str,
-                duration="04:32",
+                duration=_format_duration_mmss(dur_sec) if dur_sec > 0 else "00:00",
                 score=int(res.total_score) if res else 0,
                 eye_contact=int(res.radar_scores.get("eye_contact", 0)) if (res and res.radar_scores) else 0,
                 wpm=int(res.audio_metrics.get("wpm", 0)) if (res and res.audio_metrics) else 0,
@@ -196,11 +213,11 @@ async def get_dashboard_stats(
         )
 
     return DashboardStatsResponse(
-        total_sessions=total_sessions if total_sessions > 0 else len(presentations),
-        average_score=average_score if average_score > 0 else 82.4,
-        total_practice_minutes=total_practice_minutes if total_practice_minutes > 0 else 54,
+        total_sessions=total_sessions,
+        average_score=average_score,
+        total_practice_minutes=total_practice_minutes,
         top_skill=top_skill,
-        improvement=improvement if improvement != 0 else 27,
+        improvement=improvement,
         weekly_trends=weekly_trends,
         recent_sessions=recent_sessions
     )
@@ -227,18 +244,22 @@ async def get_presentation_status(
 async def stream_presentation_video(
     presentation_id: int,
     request: Request,
+    current_user: User = Depends(get_user_from_token_or_query),
     db: AsyncSession = Depends(get_db)
 ):
     """
     Phát video trực tuyến chuẩn HTTP 206 Partial Content và CORS.
     Cho phép trình duyệt tua seekbar mượt mà, đồng bộ với mốc cảnh báo lỗi.
+    Yêu cầu xác thực chủ sở hữu (hoặc Admin).
     """
-    result = await db.execute(
-        select(Presentation).where(Presentation.id == presentation_id)
-    )
+    query = select(Presentation).where(Presentation.id == presentation_id)
+    if current_user.role != "admin":
+        query = query.where(Presentation.user_id == current_user.id)
+
+    result = await db.execute(query)
     presentation = result.scalar_one_or_none()
     if not presentation:
-        raise HTTPException(status_code=404, detail="Không tìm thấy bài thuyết trình")
+        raise HTTPException(status_code=404, detail="Không tìm thấy bài thuyết trình hoặc bạn không có quyền truy cập")
 
     file_path = presentation.video_path
     if not os.path.exists(file_path):
@@ -280,19 +301,12 @@ async def get_presentation_analysis_report(
     video_url = f"/api/v1/presentations/{presentation.id}/video"
 
     # Lấy thời lượng từ audio_metrics hoặc transcript hoặc suy ra từ timeline_errors
-    duration_sec = 180.0
-    if isinstance(res.audio_metrics, dict) and res.audio_metrics.get("duration_sec"):
-        duration_sec = float(res.audio_metrics["duration_sec"])
-    elif isinstance(res.transcript, dict) and res.transcript.get("duration_sec"):
-        duration_sec = float(res.transcript["duration_sec"])
-    elif res.timeline_errors and len(res.timeline_errors) > 0:
-        max_ts = max([float(e.get("timestamp", 0)) for e in res.timeline_errors] + [0.0])
-        if max_ts > 10:
-            duration_sec = round(max_ts * 1.1, 1)
+    duration_sec = _extract_duration_sec(res, default=180.0)
 
     return {
         "presentation_id": presentation.id,
         "title": presentation.title,
+        "scenario": presentation.scenario,
         "video_url": video_url,
         "total_score": res.total_score,
         "badge_title": res.badge_title,

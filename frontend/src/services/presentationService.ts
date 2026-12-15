@@ -25,6 +25,9 @@ export interface RadarScores {
   speech_rate: number;
   pitch: number;
   content: number;
+  facial_expression?: number;
+  voice_energy?: number;
+  filler_control?: number;
 }
 
 export interface TimelineErrorItem {
@@ -49,6 +52,7 @@ export interface AIFeedback {
 export interface AnalysisReportResponse {
   presentation_id: number;
   title: string;
+  scenario?: PresentationScenario;
   video_url: string;
   total_score: number;
   badge_title: string;
@@ -205,13 +209,21 @@ export const presentationService = {
    */
   resolveVideoUrl(videoPathOrUrl: string): string {
     if (!videoPathOrUrl) return "";
-    if (videoPathOrUrl.startsWith("http://") || videoPathOrUrl.startsWith("https://")) {
-      return videoPathOrUrl;
+    let resolved = videoPathOrUrl;
+    if (!resolved.startsWith("http://") && !resolved.startsWith("https://")) {
+      // Lấy host từ API_BASE_URL (ví dụ http://localhost:8000)
+      const baseHost = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
+      const cleanPath = resolved.startsWith("/") ? resolved : `/${resolved}`;
+      // Nếu endpoint chỉ truyền /presentations/... thì tự gắn /api/v1
+      const apiPrefixPath = cleanPath.startsWith("/presentations/") ? `/api/v1${cleanPath}` : cleanPath;
+      resolved = `${baseHost}${apiPrefixPath}`;
     }
-    // Lấy host từ API_BASE_URL (ví dụ http://localhost:8000)
-    const baseHost = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
-    const cleanPath = videoPathOrUrl.startsWith("/") ? videoPathOrUrl : `/${videoPathOrUrl}`;
-    return `${baseHost}${cleanPath}`;
+    const token = localStorage.getItem("auth_token");
+    if (token && resolved.includes("/video") && !resolved.includes("token=")) {
+      const separator = resolved.includes("?") ? "&" : "?";
+      resolved = `${resolved}${separator}token=${encodeURIComponent(token)}`;
+    }
+    return resolved;
   },
 };
 

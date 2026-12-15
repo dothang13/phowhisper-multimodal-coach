@@ -150,13 +150,11 @@ async def test_end_to_end_presentation_coach_system():
         # ─────────────────────────────────────────────────────────────
         # GIAI ĐOẠN 7: MODULE QUẢN TRỊ VIÊN (ADMIN E2E)
         # ─────────────────────────────────────────────────────────────
-        admin_email = f"e2e_admin_{uuid.uuid4().hex[:8]}@system.edu.vn"
-        admin_pass = "AdminSecured@123"
-        await ac.post(
-            "/api/v1/auth/register",
-            json={"email": admin_email, "password": admin_pass, "full_name": "E2E Administrator", "role": "admin"}
-        )
-        admin_login = await ac.post("/api/v1/auth/login", json={"email": admin_email, "password": admin_pass})
+        from app.core.seeder import seed_initial_users
+        await seed_initial_users()
+
+        admin_login = await ac.post("/api/v1/auth/login", json={"email": "admin@system.edu.vn", "password": "Admin@123"})
+        assert admin_login.status_code == 200
         admin_token = admin_login.json()["access_token"]
         admin_headers = {"Authorization": f"Bearer {admin_token}"}
 

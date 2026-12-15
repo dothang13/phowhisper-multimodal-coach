@@ -203,32 +203,30 @@ export default function DashboardPage({
     ? mockSessions[0].score - mockSessions[mockSessions.length - 1].score
     : 0;
 
-  const weeklyTrends =
-    stats?.weekly_trends && stats.weekly_trends.length > 0
-      ? stats.weekly_trends
-      : CHART_DATA;
+  const weeklyTrends = stats
+    ? stats.weekly_trends || []
+    : CHART_DATA;
 
-  const recentSessions =
-    stats?.recent_sessions && stats.recent_sessions.length > 0
-      ? stats.recent_sessions.map((r) => {
-          const scenarioMap: Record<string, string> = {
-            ACADEMIC: "Bảo vệ đề án",
-            PITCHING: "Hội thảo",
-            INTERVIEW: "Phỏng vấn việc làm",
-          };
-          return {
-            id: r.id,
-            title: r.title,
-            context: (r.scenario && scenarioMap[r.scenario]) || "Bảo vệ đề án",
-            date: r.date,
-            duration: r.duration || "04:32",
-            score: r.score,
-            eyeContact: r.eye_contact,
-            wpm: r.wpm,
-            trend: null as number | null,
-          };
-        })
-      : mockSessions.slice(0, 3);
+  const recentSessions = stats
+    ? (stats.recent_sessions || []).map((r) => {
+        const scenarioMap: Record<string, string> = {
+          ACADEMIC: "Bảo vệ đề án",
+          PITCHING: "Hội thảo",
+          INTERVIEW: "Phỏng vấn việc làm",
+        };
+        return {
+          id: r.id,
+          title: r.title,
+          context: (r.scenario && scenarioMap[r.scenario]) || "Bảo vệ đề án",
+          date: r.date,
+          duration: r.duration || "00:00",
+          score: r.score,
+          eyeContact: r.eye_contact,
+          wpm: r.wpm,
+          trend: null as number | null,
+        };
+      })
+    : mockSessions.slice(0, 3);
 
 
   return (

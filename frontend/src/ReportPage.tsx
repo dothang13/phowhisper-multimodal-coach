@@ -236,6 +236,18 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
         const durSecRemainder = Math.floor(durSeconds % 60);
         const formattedDuration = `${String(durMinutes).padStart(2, "0")}:${String(durSecRemainder).padStart(2, "0")}`;
 
+        const scenarioMap: Record<string, string> = {
+          ACADEMIC: "Bảo vệ đề án",
+          PITCHING: "Hội thảo / Pitching",
+          INTERVIEW: "Phỏng vấn việc làm",
+        };
+        const emotionScore = data.radar_scores?.facial_expression ?? data.radar_scores?.pitch ?? 80;
+        const volumeScore = data.radar_scores?.voice_energy ?? data.radar_scores?.pitch ?? 85;
+        const fillerScore =
+          data.radar_scores?.filler_control ??
+          data.radar_scores?.content ??
+          Math.max(0, 100 - (data.audio_metrics?.filler_words_count || 0) * 10);
+
         const mapped: DetailedSessionReport = {
           sessionId: data.presentation_id,
           title: data.title || "Bài thuyết trình",
@@ -245,7 +257,7 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
             year: "numeric",
           }),
           duration: formattedDuration,
-          context: "Bảo vệ đề án",
+          context: (data.scenario && scenarioMap[data.scenario]) || "Bảo vệ đề án",
           overallScore: Math.round(data.total_score || 80),
           trendScore: 3,
           grade: (data.total_score || 80) >= 85 ? "Xuất sắc" : (data.total_score || 80) >= 70 ? "Tốt" : "Cần cải thiện",
@@ -253,15 +265,15 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
           radarMetrics: {
             wpmPercent: Math.min(100, Math.round(data.radar_scores?.speech_rate || 85)) / 100,
             eyeContactPercent: Math.min(100, Math.round(data.radar_scores?.eye_contact || 88)) / 100,
-            emotionPercent: Math.min(100, Math.round(data.radar_scores?.pitch || 80)) / 100,
+            emotionPercent: Math.min(100, Math.round(emotionScore)) / 100,
             bodyLanguagePercent: Math.min(100, Math.round(data.radar_scores?.body_language || 82)) / 100,
-            volumePercent: Math.min(100, Math.round(data.radar_scores?.content || 90)) / 100,
+            volumePercent: Math.min(100, Math.round(volumeScore)) / 100,
           },
           metricBars: {
             eyeContact: Math.round(data.radar_scores?.eye_contact || 88),
             wpmSpeed: Math.round(data.radar_scores?.speech_rate || 85),
             confidence: Math.round(data.radar_scores?.body_language || 82),
-            fillerWordControl: Math.max(0, 100 - (data.audio_metrics?.filler_words_count || 0) * 10),
+            fillerWordControl: Math.round(fillerScore),
           },
           rawMetrics: {
             eyeContact: Math.round(data.radar_scores?.eye_contact || 88),

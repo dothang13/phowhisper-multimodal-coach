@@ -6,20 +6,19 @@ from app.main import app
 @pytest.mark.asyncio
 async def test_admin_module_full_flow():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-        # 1. Tạo 1 tài khoản Student và 1 tài khoản Admin
+        # 1. Tạo 1 tài khoản Student và đăng nhập bằng Admin mặc định của hệ thống
         student_email = f"student_{uuid.uuid4().hex[:8]}@student.edu.vn"
         student_pass = "StudentPass123!"
-        await ac.post(
+        reg_student = await ac.post(
             "/api/v1/auth/register",
-            json={"email": student_email, "password": student_pass, "full_name": "Test Student", "role": "student"}
+            json={"email": student_email, "password": student_pass, "full_name": "Test Student", "role": "admin"}
         )
+        assert reg_student.status_code == 201
+        assert reg_student.json()["role"] == "student"
 
-        admin_email = f"admin_{uuid.uuid4().hex[:8]}@system.edu.vn"
-        admin_pass = "AdminPass123!"
-        await ac.post(
-            "/api/v1/auth/register",
-            json={"email": admin_email, "password": admin_pass, "full_name": "Test Admin", "role": "admin"}
-        )
+        # Đảm bảo tài khoản admin mẫu đã được seed và đăng nhập
+        from app.core.seeder import seed_initial_users
+        await seed_initial_users()
 
         # Đăng nhập lấy Token
         student_login = await ac.post("/api/v1/auth/login", json={"email": student_email, "password": student_pass})
@@ -27,7 +26,7 @@ async def test_admin_module_full_flow():
         student_token = student_login.json()["access_token"]
         student_headers = {"Authorization": f"Bearer {student_token}"}
 
-        admin_login = await ac.post("/api/v1/auth/login", json={"email": admin_email, "password": admin_pass})
+        admin_login = await ac.post("/api/v1/auth/login", json={"email": "admin@system.edu.vn", "password": "Admin@123"})
         assert admin_login.status_code == 200
         admin_token = admin_login.json()["access_token"]
         admin_headers = {"Authorization": f"Bearer {admin_token}"}

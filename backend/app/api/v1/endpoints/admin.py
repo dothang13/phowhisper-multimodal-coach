@@ -258,7 +258,15 @@ async def get_admin_kpis(
     recent_activities: List[RecentPracticeActivity] = []
     for pres in recent_presentations:
         user_name = pres.user.full_name or pres.user.email.split("@")[0] if pres.user else "Sinh viên"
-        score = pres.analysis_result.total_score if pres.analysis_result else 80.0
+        res = pres.analysis_result
+        score = res.total_score if res else 0.0
+        dur_sec = 0.0
+        if res and isinstance(res.audio_metrics, dict) and res.audio_metrics.get("duration_sec"):
+            dur_sec = float(res.audio_metrics["duration_sec"])
+        elif res and isinstance(res.transcript, dict) and res.transcript.get("duration_sec"):
+            dur_sec = float(res.transcript["duration_sec"])
+        dur_total = max(0, int(round(dur_sec)))
+        duration_str = f"{dur_total // 60:02d}:{dur_total % 60:02d}" if dur_total > 0 else "00:00"
         context_name = scenario_labels.get(pres.scenario, "Học thuật")
         recent_activities.append(
             RecentPracticeActivity(
@@ -266,7 +274,7 @@ async def get_admin_kpis(
                 title=pres.title,
                 context=context_name,
                 userName=user_name,
-                duration="04:32",
+                duration=duration_str,
                 score=round(score, 1),
                 date=pres.created_at.strftime("%d Th%m, %Y") if pres.created_at else "Hôm nay"
             )

@@ -2,15 +2,13 @@ import os
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI
 
 from app.core.config import settings
 from app.core.database import engine, Base
 from app.core.seeder import seed_initial_users
 from app.api.v1.router import api_router
-from app.services.video_stream import stream_video_partial
 
 logger = logging.getLogger("main")
 
@@ -58,17 +56,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Explicit Streaming Route for Uploaded Videos with HTTP 206 & CORS
-@app.get("/uploads/{filename}")
-async def serve_uploaded_video_with_range(filename: str, request: Request):
-    file_path = os.path.join(settings.UPLOAD_DIR, filename)
-    if not os.path.exists(file_path):
-        raise HTTPException(status_code=404, detail="File video không tồn tại")
-    return stream_video_partial(request, file_path)
-
-# Serve uploaded video static files as fallback
+# Ensure upload directory exists
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 # Include Routers
 app.include_router(api_router, prefix=settings.API_V1_STR)

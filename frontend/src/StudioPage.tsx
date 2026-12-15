@@ -157,6 +157,7 @@ export default function StudioPage({ onNav, onAnalyze, userRole }: StudioPagePro
   const [hasCamera, setHasCamera] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const videoPreviewRef = useRef<HTMLVideoElement>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -228,6 +229,7 @@ export default function StudioPage({ onNav, onAnalyze, userRole }: StudioPagePro
   // Gửi video đã quay lên Backend để phân tích
   const handleSendForAnalysis = async () => {
     if (isUploading) return;
+    setUploadError(null);
     setIsUploading(true);
 
     if (recording && mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
@@ -237,22 +239,23 @@ export default function StudioPage({ onNav, onAnalyze, userRole }: StudioPagePro
     }
 
     const chunks = recordedChunksRef.current;
-    if (chunks.length > 0) {
-      const blob = new Blob(chunks, { type: "video/webm" });
-      try {
-        const title = `Ghi hình Studio (${context})`;
-        const res = await presentationService.uploadVideo(blob, title, toScenario(context));
-        setIsUploading(false);
-        onAnalyze?.(res.id);
-        return;
-      } catch (err) {
-        console.warn("[StudioPage] Lỗi upload video từ webcam, sử dụng fallback:", err);
-      }
+    if (chunks.length === 0) {
+      setIsUploading(false);
+      setUploadError("Chưa có dữ liệu video được ghi hình. Vui lòng bấm Ghi hình trước khi gửi phân tích.");
+      return;
     }
 
-    // Fallback simulation nếu không có video thật hoặc backend offline
-    setIsUploading(false);
-    onAnalyze?.();
+    const blob = new Blob(chunks, { type: "video/webm" });
+    try {
+      const title = `Ghi hình Studio (${context})`;
+      const res = await presentationService.uploadVideo(blob, title, toScenario(context));
+      setIsUploading(false);
+      onAnalyze?.(res.id);
+    } catch (err: any) {
+      console.warn("[StudioPage] Lỗi upload video từ webcam:", err);
+      setIsUploading(false);
+      setUploadError(err?.message || "Không thể tải video lên máy chủ để phân tích. Vui lòng thử lại.");
+    }
   };
 
   return (
@@ -293,6 +296,13 @@ export default function StudioPage({ onNav, onAnalyze, userRole }: StudioPagePro
         <div className="flex-1 flex flex-col lg:flex-row gap-4 p-5 min-h-0 overflow-y-auto lg:overflow-hidden">
           {/* ── LEFT: Camera & Controls ──────────────────────── */}
           <div className="flex-1 lg:flex-[7] min-w-0 flex flex-col gap-3.5">
+            {uploadError && (
+              <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] flex items-center gap-2 animate-fade-in">
+                <span>⚠️</span>
+                <span className="font-medium">{uploadError}</span>
+              </div>
+            )}
+
             {permissionDenied && (
               <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
                 <div className="flex items-center gap-2">

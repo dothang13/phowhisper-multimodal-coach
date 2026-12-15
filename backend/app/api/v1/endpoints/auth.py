@@ -1,6 +1,6 @@
 from datetime import timedelta
-from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from typing import Annotated, Optional
+from fastapi import APIRouter, Depends, HTTPException, status, Request, Query
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -40,6 +40,24 @@ async def get_current_user(
         raise credentials_exception
     return user
 
+async def get_user_from_token_or_query(
+    request: Request,
+    token: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db)
+) -> User:
+    auth_header = request.headers.get("authorization", "")
+    bearer_token = None
+    if auth_header.lower().startswith("bearer "):
+        bearer_token = auth_header[7:].strip()
+    effective_token = bearer_token or token
+    if not effective_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Không thể xác thực thông tin đăng nhập",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return await get_current_user(token=effective_token, db=db)
+
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register_user(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     normalized_email = user_in.email.strip().lower()
@@ -55,7 +73,7 @@ async def register_user(user_in: UserCreate, db: AsyncSession = Depends(get_db))
         email=normalized_email,
         hashed_password=get_password_hash(user_in.password),
         full_name=user_in.full_name,
-        role=user_in.role or "student",
+        role="student",  # Luôn gán mặc định student khi tự đăng ký công khai
         avatar_text=avatar_text,
         is_active=True,
     )

@@ -1,0 +1,1102 @@
+{
+  "schema_version": "1.1",
+  "presentation_id": "067167B3B1284C8F95DF71F448BF5F27",
+  "filename": "067167b3b1284c8f95df71f448bf5f27.mp4",
+  "status": "COMPLETED",
+  "context": "do_an",
+  "context_type": "do_an",
+  "duration_sec": 50.71,
+  "analysis_status": "valid",
+  "scoring_policy": "human_coaching_v1",
+  "score_mapping_version": "mapping_context_v1",
+  "model_bundle_version": "bundle_v1",
+  "quality": {
+    "face_coverage": 0.8898,
+    "voiced_fraction": 0.7099,
+    "flags": [
+      "SHORT_STATISTICS_15_TO_59S"
+    ],
+    "reason": "Đủ dữ liệu quan sát hợp lệ cho cả kênh hình ảnh và âm thanh."
+  },
+  "metrics": {
+    "face_coverage": {
+      "value": 0.8898,
+      "unit": "ratio"
+    },
+    "front_ratio_valid": {
+      "value": 0.8407,
+      "unit": "ratio"
+    },
+    "front_ratio_total": {
+      "value": 0.748,
+      "unit": "ratio"
+    },
+    "head_stability_ratio": {
+      "value": 0.646,
+      "unit": "ratio"
+    },
+    "whitespace_units_per_minute": {
+      "value": 93.42,
+      "unit": "wpm",
+      "tokenizer_version": "acoustic_peak_v1"
+    },
+    "articulation_rate_wpm": {
+      "value": 131.59,
+      "unit": "wpm"
+    },
+    "filler_events_per_minute": {
+      "value": 0.89,
+      "unit": "events_per_min",
+      "count_policy": "hesitation_nuclei_proxy"
+    },
+    "internal_pause_ratio": {
+      "value": 0.2901,
+      "unit": "ratio"
+    },
+    "f0_median_hz": {
+      "value": 219.18,
+      "unit": "hz"
+    },
+    "f0_iqr_hz": {
+      "value": 63.49,
+      "unit": "hz"
+    },
+    "rms_dynamic_range_db": {
+      "value": 34.18,
+      "unit": "db"
+    }
+  },
+  "rubric_scores": {
+    "eye_contact_score": 79.34,
+    "head_posture_score": 72.06,
+    "facial_expression_score": 86.79,
+    "voice_energy_score": 73.42,
+    "speech_rate_score": 81.83,
+    "filler_control_score": 92.65
+  },
+  "overall_score": 81.91,
+  "overall_score_nullable": 81.91,
+  "research_comparison": {
+    "pbl6_context_aware_v1_scores": {
+      "eye_contact_score": 88.47,
+      "head_posture_score": 60.0,
+      "facial_expression_score": 92.39,
+      "voice_energy_score": 73.42,
+      "speech_rate_score": 84.63,
+      "filler_control_score": 96.0,
+      "overall_score": 83.71
+    },
+    "human_coaching_v1_ml_scores": {
+      "eye_contact_score": 79.34,
+      "head_posture_score": 72.06,
+      "facial_expression_score": 86.79,
+      "speech_rate_score": 81.83,
+      "filler_control_score": 92.65,
+      "overall_score": 81.91,
+      "weighted_overall_score": 81.91
+    },
+    "srs_v1_1_reference_scores": {
+      "eye_contact": 99.74,
+      "head_pose_stability": 80.75,
+      "speech_rate": 54.28,
+      "filler_control": 91.13,
+      "voice_energy": 73.42,
+      "overall_score": 81.18
+    }
+  },
+  "transcript_info": {
+    "source": "acoustic_syllable_envelope",
+    "rate_unit": "estimated_whitespace_units_per_minute",
+    "tokenizer_version": "acoustic_peak_v1",
+    "count_policy": "hesitation_nuclei_proxy",
+    "whitespace_unit_count": 79,
+    "nonlexical_filler_count": 1
+  },
+  "events": [
+    {
+      "evidence_id": "ev_vis_away_03",
+      "type": "looking_away",
+      "channel": "vision",
+      "start_ms": 11800,
+      "end_ms": 14800,
+      "duration_sec": 3.0,
+      "measured_value": 68.1,
+      "unit": "deg",
+      "description": "Lệch hướng đầu khỏi camera liên tục 3.0s (góc lệch TB 68.1°)"
+    },
+    {
+      "evidence_id": "ev_vis_noface_01",
+      "type": "no_face",
+      "channel": "vision",
+      "start_ms": 36600,
+      "end_ms": 38600,
+      "duration_sec": 2.0,
+      "measured_value": 0.0,
+      "unit": "face_presence",
+      "description": "Không phát hiện khuôn mặt trong khung hình (2.0s)"
+    },
+    {
+      "evidence_id": "ev_vis_noface_02",
+      "type": "no_face",
+      "channel": "vision",
+      "start_ms": 39000,
+      "end_ms": 40800,
+      "duration_sec": 1.8,
+      "measured_value": 0.0,
+      "unit": "face_presence",
+      "description": "Không phát hiện khuôn mặt trong khung hình (1.8s)"
+    }
+  ],
+  "telemetry_timeseries": [
+    {
+      "timestamp_sec": 0.0,
+      "start_ms": 0,
+      "head_pose": {
+        "yaw": 22.47,
+        "pitch": 23.97,
+        "roll": 3.64
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.516,
+      "pitch_f0_hz": 264.9,
+      "wpm_instant": 90,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=22.47°, Pitch=23.97°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 1.0,
+      "start_ms": 1000,
+      "head_pose": {
+        "yaw": 23.31,
+        "pitch": 14.88,
+        "roll": 1.38
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.022,
+      "pitch_f0_hz": 235.3,
+      "wpm_instant": 91,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=23.31°, Pitch=14.88°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 2.0,
+      "start_ms": 2000,
+      "head_pose": {
+        "yaw": 27.07,
+        "pitch": 10.14,
+        "roll": -0.95
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.188,
+      "pitch_f0_hz": 201.3,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=27.07°, Pitch=10.14°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 3.0,
+      "start_ms": 3000,
+      "head_pose": {
+        "yaw": 28.09,
+        "pitch": 11.28,
+        "roll": 2.62
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.055,
+      "pitch_f0_hz": 214.8,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=28.09°, Pitch=11.28°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 4.0,
+      "start_ms": 4000,
+      "head_pose": {
+        "yaw": 30.19,
+        "pitch": 11.5,
+        "roll": 5.13
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.012,
+      "pitch_f0_hz": 165.0,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=30.19°, Pitch=11.5°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 5.0,
+      "start_ms": 5000,
+      "head_pose": {
+        "yaw": 21.91,
+        "pitch": 7.34,
+        "roll": 2.3
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.01,
+      "pitch_f0_hz": 262.3,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=21.91°, Pitch=7.34°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 6.0,
+      "start_ms": 6000,
+      "head_pose": {
+        "yaw": 20.12,
+        "pitch": -0.38,
+        "roll": -5.37
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.006,
+      "pitch_f0_hz": 285.7,
+      "wpm_instant": 97,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=20.12°, Pitch=-0.38°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 7.0,
+      "start_ms": 7000,
+      "head_pose": {
+        "yaw": 18.54,
+        "pitch": 0.61,
+        "roll": -6.14
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.017,
+      "pitch_f0_hz": 170.2,
+      "wpm_instant": 96,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=18.54°, Pitch=0.61°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 8.0,
+      "start_ms": 8000,
+      "head_pose": {
+        "yaw": 30.21,
+        "pitch": 7.56,
+        "roll": 7.49
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.001,
+      "pitch_f0_hz": 258.1,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=30.21°, Pitch=7.56°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 9.0,
+      "start_ms": 9000,
+      "head_pose": {
+        "yaw": 48.71,
+        "pitch": 5.25,
+        "roll": -0.71
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.017,
+      "pitch_f0_hz": 258.1,
+      "wpm_instant": 96,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=48.71°, Pitch=5.25°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 10.0,
+      "start_ms": 10000,
+      "head_pose": {
+        "yaw": 32.96,
+        "pitch": 12.17,
+        "roll": 5.35
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.004,
+      "pitch_f0_hz": 219.2,
+      "wpm_instant": 98,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=32.96°, Pitch=12.17°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 11.0,
+      "start_ms": 11000,
+      "head_pose": {
+        "yaw": 32.71,
+        "pitch": 11.8,
+        "roll": 10.24
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.007,
+      "pitch_f0_hz": 301.9,
+      "wpm_instant": 97,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=32.71°, Pitch=11.8°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 12.0,
+      "start_ms": 12000,
+      "head_pose": {
+        "yaw": -25.03,
+        "pitch": 15.53,
+        "roll": -13.42
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.135,
+      "pitch_f0_hz": 293.6,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=-25.03°, Pitch=15.53°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 13.0,
+      "start_ms": 13000,
+      "head_pose": {
+        "yaw": -45.18,
+        "pitch": 18.92,
+        "roll": -21.03
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.084,
+      "pitch_f0_hz": 275.9,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=-45.18°, Pitch=18.92°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 14.0,
+      "start_ms": 14000,
+      "head_pose": {
+        "yaw": -45.01,
+        "pitch": 16.59,
+        "roll": -19.02
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.172,
+      "pitch_f0_hz": 207.8,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=-45.01°, Pitch=16.59°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 15.0,
+      "start_ms": 15000,
+      "head_pose": {
+        "yaw": 18.76,
+        "pitch": 11.44,
+        "roll": 0.13
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.087,
+      "pitch_f0_hz": 250.0,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=18.76°, Pitch=11.44°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 16.0,
+      "start_ms": 16000,
+      "head_pose": {
+        "yaw": 22.5,
+        "pitch": 8.8,
+        "roll": 0.63
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.55,
+      "pitch_f0_hz": 183.0,
+      "wpm_instant": 0,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=22.5°, Pitch=8.8°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 17.0,
+      "start_ms": 17000,
+      "head_pose": {
+        "yaw": 21.99,
+        "pitch": 11.37,
+        "roll": -0.3
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.181,
+      "pitch_f0_hz": 216.4,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=21.99°, Pitch=11.37°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 18.0,
+      "start_ms": 18000,
+      "head_pose": {
+        "yaw": 25.6,
+        "pitch": 12.28,
+        "roll": 3.46
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.042,
+      "pitch_f0_hz": 192.8,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=25.6°, Pitch=12.28°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 19.0,
+      "start_ms": 19000,
+      "head_pose": {
+        "yaw": 29.8,
+        "pitch": 9.57,
+        "roll": 4.53
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.14,
+      "pitch_f0_hz": 189.4,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=29.8°, Pitch=9.57°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 20.0,
+      "start_ms": 20000,
+      "head_pose": {
+        "yaw": 30.28,
+        "pitch": 11.56,
+        "roll": 5.57
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.165,
+      "pitch_f0_hz": 200.0,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=30.28°, Pitch=11.56°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 21.0,
+      "start_ms": 21000,
+      "head_pose": {
+        "yaw": 48.06,
+        "pitch": 6.47,
+        "roll": -9.82
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.002,
+      "pitch_f0_hz": 206.5,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=48.06°, Pitch=6.47°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 22.0,
+      "start_ms": 22000,
+      "head_pose": {
+        "yaw": 31.3,
+        "pitch": 17.59,
+        "roll": 2.04
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.002,
+      "pitch_f0_hz": 320.0,
+      "wpm_instant": 96,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=31.3°, Pitch=17.59°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 23.0,
+      "start_ms": 23000,
+      "head_pose": {
+        "yaw": 24.79,
+        "pitch": 15.33,
+        "roll": 6.86
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.001,
+      "pitch_f0_hz": 190.5,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=24.79°, Pitch=15.33°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 24.0,
+      "start_ms": 24000,
+      "head_pose": {
+        "yaw": 27.14,
+        "pitch": 9.45,
+        "roll": -0.66
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.005,
+      "pitch_f0_hz": 197.5,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=27.14°, Pitch=9.45°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 25.0,
+      "start_ms": 25000,
+      "head_pose": {
+        "yaw": 27.51,
+        "pitch": 15.63,
+        "roll": 10.96
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 207.8,
+      "wpm_instant": 91,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=27.51°, Pitch=15.63°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 26.0,
+      "start_ms": 26000,
+      "head_pose": {
+        "yaw": 28.16,
+        "pitch": 17.51,
+        "roll": 13.25
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.003,
+      "pitch_f0_hz": 202.5,
+      "wpm_instant": 91,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=28.16°, Pitch=17.51°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 27.0,
+      "start_ms": 27000,
+      "head_pose": {
+        "yaw": 25.75,
+        "pitch": 22.0,
+        "roll": 13.56
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 213.3,
+      "wpm_instant": 91,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=25.75°, Pitch=22.0°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 28.0,
+      "start_ms": 28000,
+      "head_pose": {
+        "yaw": 19.86,
+        "pitch": 21.63,
+        "roll": 11.61
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 190.5,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=19.86°, Pitch=21.63°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 29.0,
+      "start_ms": 29000,
+      "head_pose": {
+        "yaw": 22.4,
+        "pitch": 19.16,
+        "roll": 15.61
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.012,
+      "pitch_f0_hz": 0.0,
+      "wpm_instant": 0,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=22.4°, Pitch=19.16°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 30.0,
+      "start_ms": 30000,
+      "head_pose": {
+        "yaw": 23.93,
+        "pitch": 19.28,
+        "roll": 15.07
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.005,
+      "pitch_f0_hz": 219.2,
+      "wpm_instant": 91,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=23.93°, Pitch=19.28°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 31.0,
+      "start_ms": 31000,
+      "head_pose": {
+        "yaw": 35.3,
+        "pitch": 12.55,
+        "roll": -0.27
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.051,
+      "pitch_f0_hz": 217.7,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=35.3°, Pitch=12.55°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 32.0,
+      "start_ms": 32000,
+      "head_pose": {
+        "yaw": 41.33,
+        "pitch": -0.03,
+        "roll": -9.46
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.049,
+      "pitch_f0_hz": 222.2,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=41.33°, Pitch=-0.03°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 33.0,
+      "start_ms": 33000,
+      "head_pose": {
+        "yaw": 33.83,
+        "pitch": -2.4,
+        "roll": 0.87
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.04,
+      "pitch_f0_hz": 200.0,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=33.83°, Pitch=-2.4°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 34.0,
+      "start_ms": 34000,
+      "head_pose": {
+        "yaw": 36.48,
+        "pitch": -4.64,
+        "roll": -2.85
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.069,
+      "pitch_f0_hz": 262.3,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=36.48°, Pitch=-4.64°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 35.0,
+      "start_ms": 35000,
+      "head_pose": {
+        "yaw": 14.92,
+        "pitch": -1.26,
+        "roll": -1.52
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 262.3,
+      "wpm_instant": 96,
+      "is_violation": true,
+      "violation_type": "Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 36.0,
+      "start_ms": 36000,
+      "head_pose": {
+        "yaw": 42.72,
+        "pitch": -8.17,
+        "roll": -8.68
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.002,
+      "pitch_f0_hz": 200.0,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=42.72°, Pitch=-8.17°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 37.0,
+      "start_ms": 37000,
+      "head_pose": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 177.8,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 38.0,
+      "start_ms": 38000,
+      "head_pose": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 227.0,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 39.0,
+      "start_ms": 39000,
+      "head_pose": {
+        "yaw": 30.65,
+        "pitch": 1.52,
+        "roll": -0.17
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 200.0,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=30.65°, Pitch=1.52°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 40.0,
+      "start_ms": 40000,
+      "head_pose": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 250.0,
+      "wpm_instant": 95,
+      "is_violation": true,
+      "violation_type": "Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 41.0,
+      "start_ms": 41000,
+      "head_pose": {
+        "yaw": 28.29,
+        "pitch": 5.1,
+        "roll": 3.04
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.225,
+      "pitch_f0_hz": 235.3,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=28.29°, Pitch=5.1°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 42.0,
+      "start_ms": 42000,
+      "head_pose": {
+        "yaw": 32.99,
+        "pitch": 7.74,
+        "roll": 6.18
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.376,
+      "pitch_f0_hz": 238.8,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=32.99°, Pitch=7.74°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 43.0,
+      "start_ms": 43000,
+      "head_pose": {
+        "yaw": 32.81,
+        "pitch": 6.06,
+        "roll": 7.19
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.617,
+      "pitch_f0_hz": 225.4,
+      "wpm_instant": 93,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=32.81°, Pitch=6.06°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 44.0,
+      "start_ms": 44000,
+      "head_pose": {
+        "yaw": 35.86,
+        "pitch": 7.57,
+        "roll": 2.3
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.354,
+      "pitch_f0_hz": 191.6,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=35.86°, Pitch=7.57°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 45.0,
+      "start_ms": 45000,
+      "head_pose": {
+        "yaw": 39.04,
+        "pitch": 6.73,
+        "roll": 1.92
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.172,
+      "pitch_f0_hz": 310.7,
+      "wpm_instant": 94,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=39.04°, Pitch=6.73°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 46.0,
+      "start_ms": 46000,
+      "head_pose": {
+        "yaw": 38.46,
+        "pitch": 7.68,
+        "roll": 8.42
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.101,
+      "pitch_f0_hz": 238.8,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=38.46°, Pitch=7.68°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 47.0,
+      "start_ms": 47000,
+      "head_pose": {
+        "yaw": 30.4,
+        "pitch": 13.49,
+        "roll": 8.83
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.002,
+      "pitch_f0_hz": 225.4,
+      "wpm_instant": 92,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=30.4°, Pitch=13.49°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 48.0,
+      "start_ms": 48000,
+      "head_pose": {
+        "yaw": 29.49,
+        "pitch": 8.93,
+        "roll": 3.43
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.079,
+      "pitch_f0_hz": 242.4,
+      "wpm_instant": 90,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=29.49°, Pitch=8.93°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 49.0,
+      "start_ms": 49000,
+      "head_pose": {
+        "yaw": 28.0,
+        "pitch": 8.0,
+        "roll": 5.75
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.105,
+      "pitch_f0_hz": 244.3,
+      "wpm_instant": 88,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=28.0°, Pitch=8.0°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 50.0,
+      "start_ms": 50000,
+      "head_pose": {
+        "yaw": 17.42,
+        "pitch": 7.54,
+        "roll": 14.71
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.007,
+      "pitch_f0_hz": 0.0,
+      "wpm_instant": 0,
+      "is_violation": true,
+      "violation_type": "Lệch tư thế đầu (Yaw=17.42°, Pitch=7.54°); Mất tương tác ánh mắt với camera"
+    },
+    {
+      "timestamp_sec": 51.0,
+      "start_ms": 51000,
+      "head_pose": {
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+      },
+      "eye_contact": false,
+      "smile_intensity": 0.0,
+      "pitch_f0_hz": 0.0,
+      "wpm_instant": 0,
+      "is_violation": true,
+      "violation_type": "Mất tương tác ánh mắt với camera"
+    }
+  ],
+  "feedback": {
+    "source": "rule_fallback",
+    "model_id": null,
+    "prompt_version": "rule_evidence_v1",
+    "strengths": [
+      "Duy trì hướng nhìn về phía camera tốt (74.8% thời lượng).",
+      "Tốc độ trình bày đạt 93.4 WPM, phù hợp với bối cảnh do_an.",
+      "Kiểm soát từ đệm tốt (0.89 sự kiện/phút)."
+    ],
+    "improvements": [
+      {
+        "evidence_id": "ev_vis_away_03",
+        "start_ms": 11800,
+        "end_ms": 14800,
+        "text": "Tại 11.8s - 14.8s: Lệch hướng đầu khỏi camera liên tục 3.0s (góc lệch TB 68.1°) (Mã bằng chứng: ev_vis_away_03)"
+      },
+      {
+        "evidence_id": "ev_vis_noface_01",
+        "start_ms": 36600,
+        "end_ms": 38600,
+        "text": "Tại 36.6s - 38.6s: Không phát hiện khuôn mặt trong khung hình (2.0s) (Mã bằng chứng: ev_vis_noface_01)"
+      },
+      {
+        "evidence_id": "ev_vis_noface_02",
+        "start_ms": 39000,
+        "end_ms": 40800,
+        "text": "Tại 39.0s - 40.8s: Không phát hiện khuôn mặt trong khung hình (1.8s) (Mã bằng chứng: ev_vis_noface_02)"
+      }
+    ],
+    "exercises": [
+      "Đặt tài liệu gợi ý ngay sát dưới cụm ống kính webcam để khi nhìn dàn ý góc đầu không lệch quá 15 độ.",
+      "Luyện nói 1 phút theo 3 ý chính để đưa tốc độ từ 93 WPM về vùng chuẩn 115-135 WPM của bối cảnh do_an.",
+      "Thu lại bài nói 2-3 phút bối cảnh do_an và đối chiếu sự thay đổi chỉ số trên biểu đồ Radar."
+    ]
+  },
+  "shap_explanation": {
+    "base_score": 75.98,
+    "base_score_phi0": 75.98,
+    "top_penalties": [
+      {
+        "feature": "vis_18_head_jitter_yaw",
+        "feature_vi": "Độ rung lắc góc xoay ngang đầu (Yaw Jitter)",
+        "description": "Độ rung lắc góc xoay ngang đầu (Yaw Jitter)",
+        "value": 13.95,
+        "measured_value": 13.95,
+        "shap_impact": -0.69,
+        "impact": -0.69
+      },
+      {
+        "feature": "vis_19_head_jitter_pitch",
+        "feature_vi": "Độ rung lắc góc cúi/ngẩng đầu (Pitch Jitter)",
+        "description": "Độ rung lắc góc cúi/ngẩng đầu (Pitch Jitter)",
+        "value": 8.005,
+        "measured_value": 8.005,
+        "shap_impact": -0.28,
+        "impact": -0.28
+      },
+      {
+        "feature": "vis_01_face_presence_ratio",
+        "feature_vi": "Tỷ lệ thời lượng phát hiện khuôn mặt hợp lệ",
+        "description": "Tỷ lệ thời lượng phát hiện khuôn mặt hợp lệ",
+        "value": 0.89,
+        "measured_value": 0.89,
+        "shap_impact": -0.23,
+        "impact": -0.23
+      },
+      {
+        "feature": "vis_16_head_deviation_std",
+        "feature_vi": "Độ biến thiên góc lệch tư thế đầu",
+        "description": "Độ biến thiên góc lệch tư thế đầu",
+        "value": 18.099,
+        "measured_value": 18.099,
+        "shap_impact": -0.17,
+        "impact": -0.17
+      },
+      {
+        "feature": "aud_01_wpm_speech_rate",
+        "feature_vi": "Tốc độ nói trung bình (Words Per Minute - WPM)",
+        "description": "Tốc độ nói trung bình (Words Per Minute - WPM)",
+        "value": 93.424,
+        "measured_value": 93.424,
+        "shap_impact": -0.15,
+        "impact": -0.15
+      }
+    ],
+    "top_strengths": [
+      {
+        "feature": "ctx_rel_eye_delta",
+        "feature_vi": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+        "description": "Độ lệch tỷ lệ giao tiếp ánh mắt so với ngưỡng bối cảnh",
+        "value": 0.198,
+        "measured_value": 0.198,
+        "shap_impact": 1.36,
+        "impact": 1.36
+      },
+      {
+        "feature": "vis_02_eye_contact_ratio",
+        "feature_vi": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+        "description": "Tỷ lệ duy trì giao tiếp ánh mắt với camera",
+        "value": 0.748,
+        "measured_value": 0.748,
+        "shap_impact": 1.04,
+        "impact": 1.04
+      },
+      {
+        "feature": "vis_29_gaze_deviation_ratio",
+        "feature_vi": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+        "description": "Tỷ lệ thời gian nhìn lệch khỏi vùng trung tâm",
+        "value": 0.425,
+        "measured_value": 0.425,
+        "shap_impact": 0.99,
+        "impact": 0.99
+      },
+      {
+        "feature": "aud_05_filler_words_per_min",
+        "feature_vi": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+        "description": "Tần suất phát âm từ đệm (ờ, à, ừm) mỗi phút",
+        "value": 0.887,
+        "measured_value": 0.887,
+        "shap_impact": 0.93,
+        "impact": 0.93
+      },
+      {
+        "feature": "ctx_rel_wpm_abs_z",
+        "feature_vi": "Độ lệch tốc độ nói (WPM) so với chuẩn lý tưởng của bối cảnh",
+        "description": "Độ lệch tốc độ nói (WPM) so với chuẩn lý tưởng của bối cảnh",
+        "value": 1.299,
+        "measured_value": 1.299,
+        "shap_impact": 0.65,
+        "impact": 0.65
+      }
+    ]
+  },
+  "xai_report": {
+    "ai_coach_persona": "Hội đồng Phản biện Đồ án Tốt nghiệp CNTT (Bách Khoa Đà Nẵng)",
+    "summary_feedback": "Bài thuyết trình bối cảnh DO_AN đạt 81.9/100 điểm. Hệ thống ghi nhận 3 sự kiện trên timeline cần lưu ý.",
+    "strengths": [
+      "Duy trì hướng nhìn về phía camera tốt (74.8% thời lượng).",
+      "Tốc độ trình bày đạt 93.4 WPM, phù hợp với bối cảnh do_an.",
+      "Kiểm soát từ đệm tốt (0.89 sự kiện/phút)."
+    ],
+    "weaknesses": [
+      "Tại 11.8s - 14.8s: Lệch hướng đầu khỏi camera liên tục 3.0s (góc lệch TB 68.1°) (Mã bằng chứng: ev_vis_away_03)",
+      "Tại 36.6s - 38.6s: Không phát hiện khuôn mặt trong khung hình (2.0s) (Mã bằng chứng: ev_vis_noface_01)",
+      "Tại 39.0s - 40.8s: Không phát hiện khuôn mặt trong khung hình (1.8s) (Mã bằng chứng: ev_vis_noface_02)"
+    ],
+    "action_plan": [
+      {
+        "day": "Ngày 3-4",
+        "exercise": "Đặt tài liệu gợi ý ngay sát dưới cụm ống kính webcam để khi nhìn dàn ý góc đầu không lệch quá 15 độ."
+      },
+      {
+        "day": "Ngày 5-6",
+        "exercise": "Luyện nói 1 phút theo 3 ý chính để đưa tốc độ từ 93 WPM về vùng chuẩn 115-135 WPM của bối cảnh do_an."
+      },
+      {
+        "day": "Ngày 7",
+        "exercise": "Thu lại bài nói 2-3 phút bối cảnh do_an và đối chiếu sự thay đổi chỉ số trên biểu đồ Radar."
+      }
+    ]
+  },
+  "performance_metrics": {
+    "total_latency_sec": 4.48,
+    "real_time_factor": 0.088,
+    "decode_wav_sec": 0.784,
+    "vision_sec": 3.249,
+    "audio_asr_sec": 0.248,
+    "scoring_sec": 0.187,
+    "features_analyzed": 30
+  }
+}

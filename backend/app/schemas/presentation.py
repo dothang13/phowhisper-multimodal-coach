@@ -29,6 +29,9 @@ class RadarScores(BaseModel):
     speech_rate: float
     pitch: float
     content: float
+    facial_expression: Optional[float] = None
+    voice_energy: Optional[float] = None
+    filler_control: Optional[float] = None
 
 class TimelineErrorItem(BaseModel):
     timestamp: float
@@ -49,6 +52,7 @@ class AIFeedback(BaseModel):
 class AnalysisReportResponse(BaseModel):
     presentation_id: int
     title: str
+    scenario: Optional[PresentationScenario] = None
     video_url: str
     total_score: float
     badge_title: str
