@@ -1,7 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Sidebar from "./Sidebar";
-import { Button, Card } from "./components/common";
-import { DEMO_SERVER_LOGS } from "./mocks/mockLogs";
+import { Button } from "./components/common";
 import { ServerLogItem, LogLevel } from "./types";
 import { adminService } from "./services";
 
@@ -12,31 +11,31 @@ function LogLevelBadge({ level }: { level: LogLevel }) {
   switch (level) {
     case "ERROR":
       return (
-        <span className="font-semibold text-[11.5px] text-[#C24141]">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-[#fff0f0] text-[#C24141] font-semibold text-[11.5px]">
           ERROR
         </span>
       );
     case "WARNING":
       return (
-        <span className="font-semibold text-[11.5px] text-[#B7791F]">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-[#fef5e4] text-[#B7791F] font-semibold text-[11.5px]">
           WARN
         </span>
       );
     case "INFO":
       return (
-        <span className="font-semibold text-[11.5px] text-[#276749]">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-[#e3f4eb] text-[#176b4b] font-semibold text-[11.5px]">
           INFO
         </span>
       );
     case "DEBUG":
       return (
-        <span className="font-semibold text-[11.5px] text-[#69766F]">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-[#f0f4f2] text-[#68766f] font-semibold text-[11.5px]">
           DEBUG
         </span>
       );
     default:
       return (
-        <span className="font-semibold text-[11.5px] text-[#69766F]">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-[#f0f4f2] text-[#68766f] font-semibold text-[11.5px]">
           {level}
         </span>
       );
@@ -53,19 +52,16 @@ function LogDetailModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[#24312B]/40 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-[#172b25]/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog Card */}
-      <Card className="relative bg-white w-full max-w-2xl max-h-[85vh] flex flex-col p-0 z-10 border-[#DCE5DF] overflow-hidden">
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#DCE5DF] flex items-center justify-between bg-[#F5F7F6]/50">
+      <div className="relative bg-white w-full max-w-2xl max-h-[85vh] flex flex-col rounded-[19px] z-10 border border-[#e5eee9] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#e5eee9] flex items-center justify-between bg-[#f5faf7]">
           <div className="flex items-center gap-2.5">
             <LogLevelBadge level={log.level} />
-            <span className="font-mono text-[12px] text-[#69766F]">
+            <span className="font-mono text-[12.5px] text-[#68766f]">
               ID: {log.id}
             </span>
           </div>
@@ -73,9 +69,9 @@ function LogDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng chi tiết"
-            className="p-1 rounded-lg text-[#69766F] hover:text-[#24312B] hover:bg-white transition-colors"
+            className="p-1.5 rounded-lg text-[#68766f] hover:text-[#172b25] hover:bg-white transition-colors"
           >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
               <path
                 d="M4 4l10 10M14 4L4 14"
                 stroke="currentColor"
@@ -86,128 +82,123 @@ function LogDetailModal({
           </button>
         </div>
 
-        {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-4 text-[13px]">
           <div>
-            <label className="block text-[11px] font-semibold text-[#69766F] uppercase tracking-wider mb-1">
-              Nội dung thông điệp (Message)
+            <label className="block text-[11.5px] font-semibold text-[#68766f] uppercase tracking-wider mb-1.5">
+              Nội dung thông điệp
             </label>
-            <p className="font-semibold text-[#24312B] bg-[#F5F7F6] p-3 rounded-lg border border-[#DCE5DF]">
+            <p className="font-semibold text-[#172b25] bg-[#f5faf7] p-3.5 rounded-xl border border-[#dcefe4]">
               {log.message}
             </p>
           </div>
 
-          {/* Metadata Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-              <span className="text-[10.5px] font-medium text-[#69766F] block">
-                Dịch vụ (Service)
+            <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+              <span className="text-[11.5px] font-medium text-[#68766f] block">
+                Dịch vụ
               </span>
-              <span className="font-semibold text-[#24312B] text-[12.5px]">
+              <span className="font-semibold text-[#172b25] text-[13px]">
                 {log.service}
               </span>
             </div>
-            <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-              <span className="text-[10.5px] font-medium text-[#69766F] block">
-                Thời gian (Timestamp)
+            <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+              <span className="text-[11.5px] font-medium text-[#68766f] block">
+                Thời gian
               </span>
-              <span className="font-mono text-[11.5px] text-[#24312B]">
+              <span className="font-mono text-[12px] text-[#172b25]">
                 {new Date(log.timestamp).toLocaleString("vi-VN")}
               </span>
             </div>
-            <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-              <span className="text-[10.5px] font-medium text-[#69766F] block">
-                Mã trạng thái HTTP
+            <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+              <span className="text-[11.5px] font-medium text-[#68766f] block">
+                Mã HTTP
               </span>
-              <span className="font-mono font-semibold text-[#24312B] text-[12.5px]">
+              <span className="font-mono font-semibold text-[#172b25] text-[13px]">
                 {log.statusCode || "—"}
               </span>
             </div>
 
             {log.requestId && (
-              <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-                <span className="text-[10.5px] font-medium text-[#69766F] block">
+              <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+                <span className="text-[11.5px] font-medium text-[#68766f] block">
                   Request ID
                 </span>
-                <span className="font-mono text-[11.5px] text-[#276749]">
+                <span className="font-mono text-[12px] text-[#176b4b]">
                   {log.requestId}
                 </span>
               </div>
             )}
             {log.endpoint && (
-              <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-                <span className="text-[10.5px] font-medium text-[#69766F] block">
+              <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+                <span className="text-[11.5px] font-medium text-[#68766f] block">
                   Endpoint API
                 </span>
-                <span className="font-mono text-[11.5px] text-[#24312B]">
+                <span className="font-mono text-[12px] text-[#172b25]">
                   {log.endpoint}
                 </span>
               </div>
             )}
             {log.duration && (
-              <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-                <span className="text-[10.5px] font-medium text-[#69766F] block">
+              <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+                <span className="text-[11.5px] font-medium text-[#68766f] block">
                   Thời gian xử lý
                 </span>
-                <span className="font-mono text-[11.5px] text-[#24312B]">
+                <span className="font-mono text-[12px] text-[#172b25]">
                   {log.duration}
                 </span>
               </div>
             )}
             {log.ip && (
-              <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-                <span className="text-[10.5px] font-medium text-[#69766F] block">
+              <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+                <span className="text-[11.5px] font-medium text-[#68766f] block">
                   Địa chỉ IP nguồn
                 </span>
-                <span className="font-mono text-[11.5px] text-[#69766F]">
+                <span className="font-mono text-[12px] text-[#68766f]">
                   {log.ip}
                 </span>
               </div>
             )}
             {log.userId && (
-              <div className="p-2.5 rounded-lg border border-[#DCE5DF] bg-white">
-                <span className="text-[10.5px] font-medium text-[#69766F] block">
+              <div className="p-3 rounded-xl border border-[#e5eee9] bg-white">
+                <span className="text-[11.5px] font-medium text-[#68766f] block">
                   User ID liên quan
                 </span>
-                <span className="font-mono text-[11.5px] text-[#24312B]">
+                <span className="font-mono text-[12px] text-[#172b25]">
                   {log.userId}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Details if present */}
           {log.details && (
             <div>
-              <label className="block text-[11px] font-semibold text-[#69766F] uppercase tracking-wider mb-1">
-                Chi tiết bổ sung (Context / Parameters)
+              <label className="block text-[11.5px] font-semibold text-[#68766f] uppercase tracking-wider mb-1.5">
+                Chi tiết bổ sung
               </label>
-              <div className="font-mono text-[11.5px] text-[#24312B] bg-[#F5F7F6] p-3 rounded-lg border border-[#DCE5DF] leading-relaxed whitespace-pre-wrap">
+              <div className="font-mono text-[12px] text-[#172b25] bg-[#f5faf7] p-3.5 rounded-xl border border-[#dcefe4] leading-relaxed whitespace-pre-wrap">
                 {log.details}
               </div>
             </div>
           )}
 
-          {/* Stack Trace if present */}
           {log.stackTrace && (
             <div>
-              <label className="block text-[11px] font-semibold text-[#C24141] uppercase tracking-wider mb-1">
-                Lược vết lỗi (Stack Trace)
+              <label className="block text-[11.5px] font-semibold text-[#C24141] uppercase tracking-wider mb-1.5">
+                Stack Trace
               </label>
-              <pre className="font-mono text-[11px] text-[#FEE2E2] bg-[#1A231F] p-3.5 rounded-lg border border-[#C24141]/30 leading-relaxed overflow-x-auto">
+              <pre className="font-mono text-[11.5px] text-[#FEE2E2] bg-[#1A231F] p-3.5 rounded-xl border border-[#C24141]/30 leading-relaxed overflow-x-auto">
                 {log.stackTrace}
               </pre>
             </div>
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-3 border-t border-[#DCE5DF] flex justify-end bg-white">
-          <Button variant="secondary" size="sm" onClick={onClose}>
+        <div className="px-6 py-3.5 border-t border-[#e5eee9] flex justify-end bg-white">
+          <Button variant="secondary" size="sm" className="rounded-xl" onClick={onClose}>
             Đóng
           </Button>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
@@ -218,7 +209,8 @@ interface AdminLogsPageProps {
 }
 
 export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
-  const [logs, setLogs] = useState<ServerLogItem[]>(DEMO_SERVER_LOGS);
+  const [logs, setLogs] = useState<ServerLogItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<LogLevel | "ALL">("ALL");
   const [selectedService, setSelectedService] = useState<string>("ALL");
@@ -226,25 +218,28 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
   const [page, setPage] = useState(1);
   const [selectedLog, setSelectedLog] = useState<ServerLogItem | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    adminService.getLogs({ limit: 100 }).then((fetchedLogs) => {
-      if (mounted && fetchedLogs.length > 0) {
+  const fetchLogs = useCallback(() => {
+    setLoading(true);
+    adminService
+      .getLogs({ limit: 100 })
+      .then((fetchedLogs) => {
         setLogs(fetchedLogs);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
   }, []);
 
-  // Danh sách các service có trong log
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
+
   const services = useMemo(() => {
     const list = Array.from(new Set(logs.map((l) => l.service)));
     return ["ALL", ...list];
   }, [logs]);
 
-  // Tính số lượng bản ghi theo level
   const countsByLevel = useMemo(() => {
     return {
       ALL: logs.length,
@@ -255,17 +250,12 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
     };
   }, [logs]);
 
-  // Bộ lọc dữ liệu đa chiều
   const filteredLogs = useMemo(() => {
     const now = Date.now();
     return logs.filter((l) => {
-      // 1. Lọc theo Level
       if (selectedLevel !== "ALL" && l.level !== selectedLevel) return false;
-
-      // 2. Lọc theo Service
       if (selectedService !== "ALL" && l.service !== selectedService) return false;
 
-      // 3. Lọc theo thời gian
       if (selectedTimeRange !== "ALL") {
         const logTime = new Date(l.timestamp).getTime();
         const diffHours = (now - logTime) / (3600 * 1000);
@@ -274,7 +264,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
         if (selectedTimeRange === "7d" && diffHours > 24 * 7) return false;
       }
 
-      // 4. Tìm kiếm từ khóa (Message, Request ID, Endpoint)
       if (search.trim()) {
         const q = search.toLowerCase();
         const inMessage = l.message.toLowerCase().includes(q);
@@ -287,7 +276,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
     });
   }, [logs, selectedLevel, selectedService, selectedTimeRange, search]);
 
-  // Tính toán phân trang
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginatedLogs = useMemo(() => {
@@ -295,7 +283,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
     return filteredLogs.slice(start, start + PAGE_SIZE);
   }, [filteredLogs, currentPage]);
 
-  // Reset bộ lọc
   function handleResetFilters() {
     setSearch("");
     setSelectedLevel("ALL");
@@ -304,7 +291,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
     setPage(1);
   }
 
-  // Xuất file CSV từ dữ liệu đã lọc
   function handleExportCSV() {
     const headers = ["Timestamp", "Level", "Service", "StatusCode", "Message", "Endpoint", "Duration"];
     const rows = filteredLogs.map((l) => [
@@ -317,7 +303,9 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
       `"${l.duration || ""}"`,
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csvContent =
+      "data:text/csv;charset=utf-8,\uFEFF" +
+      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -334,37 +322,63 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
     selectedTimeRange !== "ALL";
 
   return (
-    <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
+    <div
+      className="flex h-screen overflow-hidden font-[Inter,sans-serif] text-[#172b25]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 80% 0%, #e7f7ee 0%, #f5faf7 38%, #f4faf6 75%)",
+      }}
+    >
       <Sidebar userRole="admin" activeItem="logs" onNav={onNav} />
 
       {/* ── MAIN CONTENT ──────────────────────────────────── */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Top Header */}
-        <header className="h-16 flex-shrink-0 bg-white border-b border-[#DCE5DF] px-6 sm:px-8 flex items-center justify-between sticky top-0 z-10">
-          <div>
-            <h1 className="text-[17px] font-bold text-[#24312B] tracking-tight leading-tight">
-              Nhật ký máy chủ (Server Logs)
-            </h1>
-          </div>
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto relative">
+        {/* Soft decorative top-right pastel wave & sparkles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 w-[480px] h-[160px] overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 480 160" className="w-full h-full" preserveAspectRatio="none">
+            <path d="M110,0 C190,65 320,30 480,100 L480,0 Z" fill="#dff3e8" opacity="0.7" />
+            <path d="M230,0 C295,55 390,40 480,75 L480,0 Z" fill="#d3efe0" opacity="0.55" />
+          </svg>
+          <span className="absolute top-6 right-[290px] text-[#7bc9a5] text-[16px] opacity-65">✦</span>
+          <span className="absolute top-12 right-[265px] text-[#7bc9a5] text-[11px] opacity-55">✦</span>
+        </div>
 
-          {/* Header Action Buttons */}
-          <div className="flex items-center gap-2.5">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setLogs([...DEMO_SERVER_LOGS]);
-                setPage(1);
-              }}
-              title="Làm mới danh sách log demo"
-            >
-              Làm mới
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportCSV}
-              leftIcon={
+        <div className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pt-5 pb-6 space-y-5 flex-1">
+          {/* Header */}
+          <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-[24px] sm:text-[26px] font-bold text-[#172b25] tracking-tight leading-tight">
+                  Nhật ký máy chủ
+                </h1>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#edf7f1] border border-[#d7e9de] text-[#286b50] text-[12px] font-semibold">
+                  {filteredLogs.length} bản ghi
+                </span>
+              </div>
+              <p className="text-[13.5px] text-[#75817b] mt-0.5">
+                Tra cứu sự kiện hệ thống, mã HTTP và chi tiết xử lý
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  fetchLogs();
+                  setPage(1);
+                }}
+                className="h-9 px-3.5 rounded-xl bg-white border border-[#dce6e0] hover:border-[#176b4b]/40 hover:bg-[#f4faf6] text-[#172b25] text-[13px] font-semibold transition-colors"
+              >
+                Làm mới
+              </button>
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-white border border-[#dce6e0] hover:border-[#176b4b]/40 hover:bg-[#f4faf6] text-[#172b25] text-[13px] font-semibold transition-colors"
+              >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
@@ -374,41 +388,24 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                     strokeLinejoin="round"
                   />
                 </svg>
-              }
-            >
-              Xuất CSV
-            </Button>
-          </div>
-        </header>
+                Xuất CSV
+              </button>
+            </div>
+          </header>
 
-        {/* Content Body */}
-        <div className="p-6 sm:p-8 space-y-4">
           {/* ── Filters & Controls Card ───────────────────── */}
-          <Card className="p-4 sm:p-5 space-y-4">
-            {/* Row 1: Search & Dropdowns */}
+          <section className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-4">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              {/* Search Box */}
               <div className="relative flex-1">
                 <svg
-                  className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#69766F]"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#75817b]"
                   width="14"
                   height="14"
                   viewBox="0 0 15 15"
                   fill="none"
                 >
-                  <circle
-                    cx="6.5"
-                    cy="6.5"
-                    r="5"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                  />
-                  <path
-                    d="M10.5 10.5l3 3"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
+                  <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M10.5 10.5l3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                 </svg>
                 <input
                   type="text"
@@ -418,11 +415,10 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full pl-9 pr-3 h-9 text-[12.5px] rounded-lg border border-[#DCE5DF] bg-[#F5F7F6] focus:bg-white focus:border-[#276749] focus:ring-1 focus:ring-[#276749] outline-none transition-all placeholder:text-[#69766F]/60"
+                  className="w-full pl-9 pr-3.5 h-10 text-[13px] rounded-xl border border-[#dcefe4] bg-[#f5faf7] focus:bg-white focus:border-[#176b4b] focus:ring-1 focus:ring-[#176b4b] outline-none transition-all placeholder:text-[#75817b]/70"
                 />
               </div>
 
-              {/* Service Select */}
               <div className="w-full sm:w-52">
                 <select
                   value={selectedService}
@@ -430,7 +426,7 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                     setSelectedService(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full h-9 text-[12.5px] rounded-lg border border-[#DCE5DF] bg-[#F5F7F6] px-3 font-medium text-[#24312B] focus:border-[#276749] focus:bg-white outline-none transition-all cursor-pointer"
+                  className="w-full h-10 text-[13px] rounded-xl border border-[#dcefe4] bg-[#f5faf7] px-3.5 font-medium text-[#172b25] focus:border-[#176b4b] focus:bg-white outline-none transition-all cursor-pointer"
                 >
                   <option value="ALL">Tất cả dịch vụ</option>
                   {services
@@ -443,7 +439,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                 </select>
               </div>
 
-              {/* Time Range Select */}
               <div className="w-full sm:w-44">
                 <select
                   value={selectedTimeRange}
@@ -451,7 +446,7 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                     setSelectedTimeRange(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full h-9 text-[12.5px] rounded-lg border border-[#DCE5DF] bg-[#F5F7F6] px-3 font-medium text-[#24312B] focus:border-[#276749] focus:bg-white outline-none transition-all cursor-pointer"
+                  className="w-full h-10 text-[13px] rounded-xl border border-[#dcefe4] bg-[#f5faf7] px-3.5 font-medium text-[#172b25] focus:border-[#176b4b] focus:bg-white outline-none transition-all cursor-pointer"
                 >
                   <option value="ALL">Mọi thời gian</option>
                   <option value="1h">1 giờ qua</option>
@@ -460,80 +455,73 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                 </select>
               </div>
 
-              {/* Reset Filter Button */}
               {isFilterActive && (
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="text-[#C24141] font-semibold hover:bg-[#FEE2E2]"
+                  className="h-10 px-3.5 rounded-xl text-[12.5px] font-semibold text-[#C24141] hover:bg-[#fff5f5] transition-colors"
                 >
                   Xóa bộ lọc
-                </Button>
+                </button>
               )}
             </div>
 
-            {/* Row 2: Level Filter Pills */}
-            <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#DCE5DF]">
-              <span className="text-[11.5px] font-semibold text-[#69766F] uppercase tracking-wider mr-1">
-                Mức độ (Level):
+            {/* Level Filter Pills */}
+            <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-[#e5eee9]">
+              <span className="text-[12px] font-semibold text-[#68766f] uppercase tracking-wider mr-1">
+                Mức độ:
               </span>
-              {(["ALL", "INFO", "WARNING", "ERROR", "DEBUG"] as const).map(
-                (lvl) => {
-                  const active = selectedLevel === lvl;
-                  const count = countsByLevel[lvl];
-                  return (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => {
-                        setSelectedLevel(lvl);
-                        setPage(1);
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[12px] font-medium border transition-all ${
-                        active
-                          ? "bg-[#276749] text-white border-[#276749] font-semibold"
-                          : "bg-white text-[#69766F] border-[#DCE5DF] hover:bg-[#F5F7F6] hover:text-[#24312B]"
+              {(["ALL", "INFO", "WARNING", "ERROR", "DEBUG"] as const).map((lvl) => {
+                const active = selectedLevel === lvl;
+                const count = countsByLevel[lvl];
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => {
+                      setSelectedLevel(lvl);
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12.5px] font-medium border transition-all ${
+                      active
+                        ? "bg-[#176b4b] text-white border-[#176b4b] font-semibold"
+                        : "bg-[#f5faf7] text-[#68766f] border-[#dcefe4] hover:bg-[#edf7f1] hover:text-[#172b25]"
+                    }`}
+                  >
+                    <span>{lvl === "ALL" ? "Tất cả" : lvl}</span>
+                    <span
+                      className={`text-[11px] px-1.5 rounded-full font-mono ${
+                        active ? "bg-white/25 text-white" : "bg-white text-[#68766f]"
                       }`}
                     >
-                      <span>{lvl === "ALL" ? "Tất cả" : lvl}</span>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                          active
-                            ? "bg-white/25 text-white"
-                            : "bg-[#F5F7F6] text-[#69766F]"
-                        }`}
-                      >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                }
-              )}
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          </Card>
+          </section>
 
           {/* ── Table Card ─────────────────────────────────── */}
-          <Card className="overflow-hidden p-0">
-            {filteredLogs.length === 0 ? (
+          <section className="overflow-hidden bg-white border border-[#e5eee9] rounded-[19px]">
+            {loading ? (
+              <div className="p-10 text-center text-[13px] text-[#75817b]">
+                Đang tải nhật ký máy chủ...
+              </div>
+            ) : filteredLogs.length === 0 ? (
               <div className="p-12 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#F5F7F6] border border-[#DCE5DF] text-[#69766F] flex items-center justify-center mx-auto text-xl">
-                  🔍
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[14px] font-semibold text-[#24312B]">
-                    Không tìm thấy bản ghi log nào phù hợp
-                  </p>
-                  <p className="text-[12px] text-[#69766F] max-w-sm mx-auto">
-                    Không có sự kiện nào khớp với từ khóa tìm kiếm hoặc các tiêu chí lọc đang chọn.
-                  </p>
-                </div>
+                <p className="text-[15px] font-semibold text-[#172b25]">
+                  Không tìm thấy bản ghi log nào phù hợp
+                </p>
+                <p className="text-[13px] text-[#75817b] max-w-sm mx-auto">
+                  Không có sự kiện nào khớp với từ khóa tìm kiếm hoặc các tiêu chí lọc đang chọn.
+                </p>
                 {isFilterActive && (
                   <Button
                     variant="primary"
                     size="sm"
                     onClick={handleResetFilters}
-                    className="mt-2"
+                    className="mt-2 rounded-xl bg-[#176b4b] hover:bg-[#14583e]"
                   >
                     Đặt lại bộ lọc
                   </Button>
@@ -541,26 +529,25 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[12.5px]">
+                <table className="w-full text-left text-[13px]">
                   <thead>
-                    <tr className="bg-[#F5F7F6] border-b border-[#DCE5DF] text-[#69766F] uppercase tracking-wider font-semibold text-[11px]">
-                      <th className="px-5 py-3">Thời gian</th>
-                      <th className="px-4 py-3">Mức độ</th>
-                      <th className="px-4 py-3">Dịch vụ</th>
+                    <tr className="bg-[#f5faf7] border-b border-[#e5eee9] text-[#68766f] uppercase tracking-wider font-semibold text-[11.5px] whitespace-nowrap">
+                      <th className="px-4 py-3">Thời gian</th>
+                      <th className="px-3 py-3">Mức độ</th>
+                      <th className="px-3 py-3">Dịch vụ</th>
                       <th className="px-3 py-3">Mã HTTP</th>
-                      <th className="px-4 py-3">Nội dung sự kiện (Message)</th>
-                      <th className="px-4 pr-4 py-3 text-center">Chi tiết</th>
+                      <th className="px-3 py-3">Nội dung sự kiện</th>
+                      <th className="px-4 py-3 text-center">Chi tiết</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DCE5DF]">
+                  <tbody className="divide-y divide-[#e5eee9]">
                     {paginatedLogs.map((log) => (
                       <tr
                         key={log.id}
                         onClick={() => setSelectedLog(log)}
-                        className="hover:bg-[#F5F7F6]/60 transition-colors cursor-pointer"
+                        className="hover:bg-[#f6fbf8] transition-colors cursor-pointer"
                       >
-                        {/* Timestamp */}
-                        <td className="px-5 py-3 font-mono text-[11.5px] text-[#69766F] whitespace-nowrap">
+                        <td className="px-4 py-3.5 font-mono text-[12px] text-[#68766f] whitespace-nowrap">
                           {new Date(log.timestamp).toLocaleTimeString("vi-VN", {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -568,18 +555,15 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                           })}
                         </td>
 
-                        {/* Level */}
-                        <td className="px-4 py-3 whitespace-nowrap">
+                        <td className="px-3 py-3.5 whitespace-nowrap">
                           <LogLevelBadge level={log.level} />
                         </td>
 
-                        {/* Service */}
-                        <td className="px-4 py-3 font-medium text-[#24312B] whitespace-nowrap">
+                        <td className="px-3 py-3.5 font-medium text-[#172b25] whitespace-nowrap">
                           {log.service}
                         </td>
 
-                        {/* HTTP Status Code */}
-                        <td className="px-3 py-3 font-mono text-[12px]">
+                        <td className="px-3 py-3.5 font-mono text-[12.5px] whitespace-nowrap">
                           {log.statusCode ? (
                             <span
                               className={`font-semibold ${
@@ -587,41 +571,38 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                                   ? "text-[#C24141]"
                                   : log.statusCode >= 400
                                   ? "text-[#B7791F]"
-                                  : "text-[#276749]"
+                                  : "text-[#176b4b]"
                               }`}
                             >
                               {log.statusCode}
                             </span>
                           ) : (
-                            <span className="text-[#69766F]/60">—</span>
+                            <span className="text-[#75817b]">—</span>
                           )}
                         </td>
 
-                        {/* Message */}
-                        <td className="px-4 py-3 max-w-xs">
-                          <p className="text-[#24312B] truncate font-medium">
+                        <td className="px-3 py-3.5 max-w-[180px] xl:max-w-[300px]">
+                          <p className="text-[#172b25] truncate font-medium">
                             {log.message}
                           </p>
                           {log.endpoint && (
-                            <span className="font-mono text-[11px] text-[#69766F] block truncate mt-0.5">
+                            <span className="font-mono text-[11.5px] text-[#75817b] block truncate mt-0.5">
                               {log.endpoint}
                             </span>
                           )}
                         </td>
 
-                        {/* Action */}
-                        <td className="px-4 pr-4 py-3 text-center whitespace-nowrap">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-[#276749]"
+                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedLog(log);
                             }}
+                            className="h-8 px-3 rounded-xl bg-white border border-[#dce6e0] hover:border-[#176b4b]/40 hover:bg-[#f4faf6] text-[#176b4b] text-[12.5px] font-semibold transition-colors whitespace-nowrap"
                           >
                             Xem chi tiết
-                          </Button>
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -630,51 +611,59 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
               </div>
             )}
 
-            {/* Pagination Footer */}
             {filteredLogs.length > 0 && (
-              <div className="px-5 sm:px-6 py-3.5 border-t border-[#DCE5DF] bg-[#F5F7F6]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <span className="text-[12px] text-[#69766F]">
+              <div className="px-6 py-3.5 border-t border-[#e5eee9] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-[#68766f]">
+                <span>
                   Hiển thị{" "}
-                  <b>
+                  <strong className="text-[#172b25]">
                     {(currentPage - 1) * PAGE_SIZE + 1}–
                     {Math.min(currentPage * PAGE_SIZE, filteredLogs.length)}
-                  </b>{" "}
-                  trên tổng <b>{filteredLogs.length}</b> bản ghi
+                  </strong>{" "}
+                  trên tổng <strong className="text-[#172b25]">{filteredLogs.length}</strong> bản ghi
                 </span>
 
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <button
+                    type="button"
                     disabled={currentPage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-8 px-3 rounded-xl border border-[#dce6e0] bg-white text-[#172b25] font-medium hover:bg-[#f4faf6] disabled:opacity-45"
                   >
-                    ← Trước
-                  </Button>
-                  <span className="text-[12px] font-semibold text-[#24312B] px-2">
+                    Trước
+                  </button>
+                  <span className="font-semibold text-[#172b25] px-1">
                     Trang {currentPage} / {totalPages}
                   </span>
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <button
+                    type="button"
                     disabled={currentPage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="h-8 px-3 rounded-xl border border-[#dce6e0] bg-white text-[#172b25] font-medium hover:bg-[#f4faf6] disabled:opacity-45"
                   >
-                    Sau →
-                  </Button>
+                    Sau
+                  </button>
                 </div>
               </div>
             )}
-          </Card>
+          </section>
+        </div>
+
+        {/* Soft bottom rolling pastel hills */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-auto w-full h-14 overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 1440 56" className="w-full h-full" preserveAspectRatio="none">
+            <path
+              d="M0,40 C260,10 520,50 820,26 C1080,6 1280,40 1440,20 L1440,56 L0,56 Z"
+              fill="#e4f5eb"
+            />
+          </svg>
         </div>
       </main>
 
-      {/* Modal View Detail if a log is selected */}
       {selectedLog && (
-        <LogDetailModal
-          log={selectedLog}
-          onClose={() => setSelectedLog(null)}
-        />
+        <LogDetailModal log={selectedLog} onClose={() => setSelectedLog(null)} />
       )}
     </div>
   );

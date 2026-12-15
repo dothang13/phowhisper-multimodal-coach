@@ -1,13 +1,13 @@
 import { useState, useRef } from "react";
 import Sidebar from "./Sidebar";
-import { Button, Card } from "./components/common";
+import { Button } from "./components/common";
 import { useAuth } from "./context/AuthContext";
 import { authService } from "./services/authService";
 
 /* ── Field Label ─────────────────────────────────────────── */
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-[11.5px] font-semibold text-[#69766F] uppercase tracking-wider mb-1.5">
+    <label className="block text-[12px] font-semibold text-[#68766f] uppercase tracking-wider mb-1.5">
       {children}
     </label>
   );
@@ -31,7 +31,7 @@ function FormInput({
       value={value}
       readOnly={readOnly}
       onChange={(e) => onChange?.(e.target.value)}
-      className="w-full h-10 bg-[#F5F7F6] text-[#24312B] text-[13px] font-medium rounded-lg px-3.5 outline-none border border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749] focus:bg-white transition-all placeholder:text-[#69766F]/60"
+      className="w-full h-10 bg-[#f5faf7] text-[#172b25] text-[13.5px] font-medium rounded-xl px-3.5 outline-none border border-[#dcefe4] focus:border-[#176b4b] focus:ring-1 focus:ring-[#176b4b] focus:bg-white transition-all placeholder:text-[#75817b]/60"
     />
   );
 }
@@ -49,22 +49,22 @@ function PasswordInput({
   const [show, setShow] = useState(false);
   return (
     <div
-      className={`flex items-center h-10 bg-[#F5F7F6] rounded-lg border transition-all overflow-hidden focus-within:bg-white ${
+      className={`flex items-center h-10 bg-[#f5faf7] rounded-xl border transition-all overflow-hidden focus-within:bg-white ${
         hasError
           ? "border-[#DC2626] focus-within:border-[#DC2626] focus-within:ring-1 focus-within:ring-[#DC2626]"
-          : "border-[#DCE5DF] focus-within:border-[#276749] focus-within:ring-1 focus-within:ring-[#276749]"
+          : "border-[#dcefe4] focus-within:border-[#176b4b] focus-within:ring-1 focus-within:ring-[#176b4b]"
       }`}
     >
       <input
         type={show ? "text" : "password"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="flex-1 bg-transparent text-[#24312B] text-[13px] font-medium px-3.5 outline-none"
+        className="flex-1 bg-transparent text-[#172b25] text-[13.5px] font-medium px-3.5 outline-none"
       />
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        className="px-3.5 text-[12px] font-medium text-[#69766F] hover:text-[#24312B] transition-colors"
+        className="px-3.5 text-[12px] font-medium text-[#68766f] hover:text-[#172b25] transition-colors"
       >
         {show ? "Ẩn" : "Hiện"}
       </button>
@@ -93,12 +93,12 @@ function PasswordStrength({ value }: { value: string }) {
           <div
             key={b}
             className={`h-1.5 flex-1 rounded-full transition-all duration-200 ${
-              b <= score ? "bg-[#276749]" : "bg-[#DCE5DF]"
+              b <= score ? "bg-[#176b4b]" : "bg-[#dcefe4]"
             }`}
           />
         ))}
       </div>
-      <span className="text-[11px] font-semibold text-[#276749]">
+      <span className="text-[11.5px] font-semibold text-[#176b4b]">
         {labels[score]}
       </span>
     </div>
@@ -133,13 +133,13 @@ function AvatarUpload({
   return (
     <div className="flex items-center gap-4 sm:gap-5">
       <div
-        className="relative w-16 h-16 rounded-full cursor-pointer flex-shrink-0 border-2 border-[#DCE5DF] hover:border-[#276749] transition-colors overflow-hidden"
+        className="relative w-16 h-16 rounded-full cursor-pointer flex-shrink-0 border-2 border-[#dcefe4] hover:border-[#176b4b] transition-colors overflow-hidden"
         onClick={() => !uploading && ref.current?.click()}
       >
         {displaySrc ? (
           <img src={displaySrc} alt="avatar" className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-[#24312B] flex items-center justify-center text-white font-bold text-base">
+          <div className="w-full h-full bg-[#dff3e8] flex items-center justify-center text-[#176b4b] font-bold text-base">
             {avatarText}
           </div>
         )}
@@ -154,10 +154,10 @@ function AvatarUpload({
       />
 
       <div className="space-y-1">
-        <p className="text-[13.5px] font-semibold text-[#24312B]">
+        <p className="text-[14px] font-semibold text-[#172b25]">
           Ảnh đại diện quản trị
         </p>
-        <p className="text-[11.5px] text-[#69766F]">
+        <p className="text-[12.5px] text-[#68766f]">
           Hỗ trợ JPG, PNG hoặc WebP · Tối đa 5 MB
         </p>
         <Button
@@ -166,7 +166,7 @@ function AvatarUpload({
           size="sm"
           disabled={uploading}
           onClick={() => ref.current?.click()}
-          className="mt-1"
+          className="mt-1 rounded-xl"
         >
           {uploading ? "Đang tải ảnh..." : "Tải ảnh lên"}
         </Button>
@@ -179,8 +179,8 @@ function AvatarUpload({
 function Toast({ message, visible }: { message: string; visible: boolean }) {
   if (!visible) return null;
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#24312B] text-white text-[12.5px] font-medium px-4 py-3 rounded-xl border border-white/10 animate-fade-in">
-      <span className="text-[#276749] bg-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#172b25] text-white text-[13px] font-medium px-4 py-3 rounded-xl border border-white/10 animate-fade-in">
+      <span className="text-[#176b4b] bg-[#dff3e8] rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
         ✓
       </span>
       <span>{message}</span>
@@ -292,163 +292,214 @@ export default function AdminSettingsPage({
   }
 
   return (
-    <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
+    <div
+      className="flex h-screen overflow-hidden font-[Inter,sans-serif] text-[#172b25]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 80% 0%, #e7f7ee 0%, #f5faf7 38%, #f4faf6 75%)",
+      }}
+    >
       <Sidebar userRole="admin" activeItem="settings" onNav={onNav} />
 
       {/* ── MAIN CONTENT ──────────────────────────────────── */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto relative">
+        {/* Soft decorative top-right pastel wave & sparkles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 w-[480px] h-[160px] overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 480 160" className="w-full h-full" preserveAspectRatio="none">
+            <path d="M110,0 C190,65 320,30 480,100 L480,0 Z" fill="#dff3e8" opacity="0.7" />
+            <path d="M230,0 C295,55 390,40 480,75 L480,0 Z" fill="#d3efe0" opacity="0.55" />
+          </svg>
+          <span className="absolute top-6 right-[290px] text-[#7bc9a5] text-[16px] opacity-65">✦</span>
+          <span className="absolute top-12 right-[265px] text-[#7bc9a5] text-[11px] opacity-55">✦</span>
+        </div>
+
         {/* Header */}
-        <header className="h-16 flex-shrink-0 bg-white border-b border-[#DCE5DF] px-6 sm:px-8 flex items-center justify-between sticky top-0 z-10">
-          <div>
-            <h1 className="text-[17px] font-bold text-[#24312B] tracking-tight leading-tight">
+        <header className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pt-5 pb-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-[24px] sm:text-[26px] font-bold text-[#172b25] tracking-tight leading-tight">
               Cài đặt quản trị viên
             </h1>
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#edf7f1] border border-[#d7e9de] text-[#286b50] text-[12px] font-semibold">
+              Hồ sơ &amp; Bảo mật
+            </span>
           </div>
+          <p className="text-[13.5px] text-[#75817b] mt-0.5">
+            Quản lý hồ sơ tài khoản quản trị và mật khẩu đăng nhập
+          </p>
         </header>
 
-        {/* Content Body */}
-        <div className="p-6 sm:p-8 space-y-6 max-w-2xl w-full">
-          {/* Card 1: Thông tin quản trị */}
-          <Card className="overflow-hidden p-0">
-            <div className="px-5 sm:px-6 py-4 border-b border-[#DCE5DF] bg-white">
-              <h2 className="text-[14px] font-bold text-[#24312B]">
-                Thông tin quản trị viên
-              </h2>
-            </div>
-            <div className="p-5 sm:p-6 space-y-5">
-              <AvatarUpload
-                avatarText={currentUser?.avatarText || "SA"}
-                avatarUrl={currentUser?.avatarUrl}
-                uploading={uploadingAvatar}
-                onUpload={handleAvatarUpload}
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <FieldLabel>Tên hiển thị</FieldLabel>
-                  <FormInput value={adminName} onChange={setAdminName} />
+        {/* Content Body — Balanced 2-Column Pastel Layout + Compact Logout Bar */}
+        <div className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pb-6 pt-2 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            {/* Left Column (7 cols): Thông tin quản trị */}
+            <div className="lg:col-span-7 flex">
+              <div className="w-full overflow-hidden rounded-[19px] bg-white border border-[#e5eee9] flex flex-col">
+                <div className="px-6 py-4 border-b border-[#e5eee9] bg-white">
+                  <h2 className="text-[15.5px] font-bold text-[#172b25]">
+                    Thông tin quản trị viên
+                  </h2>
                 </div>
-                <div>
-                  <FieldLabel>Địa chỉ Email</FieldLabel>
-                  <FormInput
-                    value={adminEmail}
-                    onChange={setAdminEmail}
-                    type="email"
-                  />
+                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div className="space-y-5">
+                    <AvatarUpload
+                      avatarText={currentUser?.avatarText || "SA"}
+                      avatarUrl={currentUser?.avatarUrl}
+                      uploading={uploadingAvatar}
+                      onUpload={handleAvatarUpload}
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                      <div>
+                        <FieldLabel>Tên hiển thị</FieldLabel>
+                        <FormInput value={adminName} onChange={setAdminName} />
+                      </div>
+                      <div>
+                        <FieldLabel>Địa chỉ Email</FieldLabel>
+                        <FormInput
+                          value={adminEmail}
+                          onChange={setAdminEmail}
+                          type="email"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-3 border-t border-[#e5eee9]">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      disabled={savingProfile}
+                      onClick={handleSaveAdminProfile}
+                      className="rounded-xl bg-[#176b4b] hover:bg-[#14583e]"
+                    >
+                      {savingProfile ? "Đang lưu..." : "Lưu thay đổi"}
+                    </Button>
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div className="flex justify-end pt-3 border-t border-[#DCE5DF]">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  disabled={savingProfile}
-                  onClick={handleSaveAdminProfile}
+            {/* Right Column (5 cols): Bảo mật & Mật khẩu */}
+            <div className="lg:col-span-5 flex">
+              <div className="w-full overflow-hidden rounded-[19px] bg-white border border-[#e5eee9] flex flex-col">
+                <div className="px-6 py-4 border-b border-[#e5eee9] bg-white">
+                  <h2 className="text-[15.5px] font-bold text-[#172b25]">
+                    Bảo mật &amp; Đổi mật khẩu
+                  </h2>
+                </div>
+                <form
+                  className="p-6 flex-1 flex flex-col justify-between gap-4"
+                  onSubmit={handleUpdatePassword}
+                  noValidate
                 >
-                  {savingProfile ? "Đang lưu..." : "Lưu thay đổi"}
-                </Button>
+                  <div className="space-y-4">
+                    <div>
+                      <FieldLabel>Mật khẩu hiện tại</FieldLabel>
+                      <PasswordInput
+                        value={currentPassword}
+                        hasError={Boolean(currentPasswordError)}
+                        onChange={(v) => {
+                          setCurrentPassword(v);
+                          if (currentPasswordError) setCurrentPasswordError(null);
+                        }}
+                      />
+                      {currentPasswordError && (
+                        <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
+                          {currentPasswordError}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <FieldLabel>Mật khẩu mới</FieldLabel>
+                      <PasswordInput
+                        value={newPassword}
+                        hasError={Boolean(newPasswordError)}
+                        onChange={(v) => {
+                          setNewPassword(v);
+                          if (newPasswordError) setNewPasswordError(null);
+                        }}
+                      />
+                      {newPasswordError && (
+                        <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
+                          {newPasswordError}
+                        </p>
+                      )}
+                      <PasswordStrength value={newPassword} />
+                    </div>
+
+                    <div>
+                      <FieldLabel>Xác nhận mật khẩu mới</FieldLabel>
+                      <PasswordInput
+                        value={confirmPassword}
+                        hasError={Boolean(confirmPasswordError)}
+                        onChange={(v) => {
+                          setConfirmPassword(v);
+                          if (confirmPasswordError) setConfirmPasswordError(null);
+                        }}
+                      />
+                      {confirmPasswordError && (
+                        <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
+                          {confirmPasswordError}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-3 border-t border-[#e5eee9]">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      disabled={savingPassword}
+                      className="rounded-xl bg-[#176b4b] hover:bg-[#14583e]"
+                    >
+                      {savingPassword ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
+                    </Button>
+                  </div>
+                </form>
               </div>
             </div>
-          </Card>
+          </div>
 
-          {/* Card 2: Bảo mật & Mật khẩu */}
-          <Card className="overflow-hidden p-0">
-            <div className="px-5 sm:px-6 py-4 border-b border-[#DCE5DF] bg-white">
-              <h2 className="text-[14px] font-bold text-[#24312B]">
-                Bảo mật &amp; Đổi mật khẩu
+          {/* Bottom Row: Compact Session Logout Bar */}
+          <div className="rounded-[19px] bg-white border border-[#f2d0d0] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <h2 className="text-[15px] font-bold text-[#C24141]">
+                Phiên làm việc quản trị — Đăng xuất tài khoản
               </h2>
-            </div>
-            <form className="p-5 sm:p-6 space-y-4" onSubmit={handleUpdatePassword} noValidate>
-              <div>
-                <FieldLabel>Mật khẩu hiện tại</FieldLabel>
-                <PasswordInput
-                  value={currentPassword}
-                  hasError={Boolean(currentPasswordError)}
-                  onChange={(v) => {
-                    setCurrentPassword(v);
-                    if (currentPasswordError) setCurrentPasswordError(null);
-                  }}
-                />
-                {currentPasswordError && (
-                  <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
-                    {currentPasswordError}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <FieldLabel>Mật khẩu mới</FieldLabel>
-                <PasswordInput
-                  value={newPassword}
-                  hasError={Boolean(newPasswordError)}
-                  onChange={(v) => {
-                    setNewPassword(v);
-                    if (newPasswordError) setNewPasswordError(null);
-                  }}
-                />
-                {newPasswordError && (
-                  <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
-                    {newPasswordError}
-                  </p>
-                )}
-                <PasswordStrength value={newPassword} />
-              </div>
-
-              <div>
-                <FieldLabel>Xác nhận mật khẩu mới</FieldLabel>
-                <PasswordInput
-                  value={confirmPassword}
-                  hasError={Boolean(confirmPasswordError)}
-                  onChange={(v) => {
-                    setConfirmPassword(v);
-                    if (confirmPasswordError) setConfirmPasswordError(null);
-                  }}
-                />
-                {confirmPasswordError && (
-                  <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
-                    {confirmPasswordError}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex justify-end pt-3 border-t border-[#DCE5DF]">
-                <Button type="submit" variant="primary" size="sm">
-                  Cập nhật mật khẩu
-                </Button>
-              </div>
-            </form>
-          </Card>
-
-          {/* Card 3: Phiên đăng nhập & Đăng xuất */}
-          <Card className="overflow-hidden p-0 border-[#C24141]/30">
-            <div className="px-5 sm:px-6 py-4 border-b border-[#C24141]/20 bg-[#C24141]/5">
-              <h2 className="text-[14px] font-bold text-[#C24141]">
-                Phiên làm việc quản trị
-              </h2>
-              <p className="text-[12px] text-[#69766F] mt-0.5">
-                Đăng xuất khỏi quyền truy cập hệ thống trên thiết bị này
+              <p className="text-[12.5px] text-[#68766f]">
+                Kết thúc phiên làm việc an toàn của quản trị viên trên thiết bị này.
               </p>
             </div>
-            <div className="p-5 sm:px-6 py-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[13px] font-semibold text-[#24312B]">
-                  Đăng xuất tài khoản
-                </p>
-                <p className="text-[11.5px] text-[#69766F] mt-0.5">
-                  Kết thúc phiên làm việc an toàn của Administrator.
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={onLogout}
-              >
-                Đăng xuất
-              </Button>
-            </div>
-          </Card>
+
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              className="rounded-xl self-start sm:self-auto"
+              onClick={onLogout}
+            >
+              Đăng xuất
+            </Button>
+          </div>
+        </div>
+
+        {/* Soft bottom rolling pastel hills */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-auto w-full h-14 overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 1440 56" className="w-full h-full" preserveAspectRatio="none">
+            <path
+              d="M0,40 C260,10 520,50 820,26 C1080,6 1280,40 1440,20 L1440,56 L0,56 Z"
+              fill="#e4f5eb"
+            />
+          </svg>
         </div>
       </main>
 

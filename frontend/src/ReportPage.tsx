@@ -178,9 +178,9 @@ function MetricBar({
 }) {
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-[12px]">
-        <span className="font-medium text-[#69766F]">{label}</span>
-        <span className="font-semibold text-[#24312B]">
+      <div className="flex justify-between text-[12.5px]">
+        <span className="font-medium text-[#68766f]">{label}</span>
+        <span className="font-semibold text-[#172b25] tabular-nums">
           {value}
           {unit}
         </span>
@@ -639,18 +639,24 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
   };
 
   return (
-    <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
+    <div
+      className="flex h-screen overflow-hidden font-[Inter,sans-serif] text-[#172b25]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 80% 0%, #e7f7ee 0%, #f5faf7 38%, #f4faf6 75%)",
+      }}
+    >
       <Sidebar userRole={userRole} activeItem="history" onNav={onNav} />
 
       {/* ── MAIN CONTENT ──────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header */}
-        <header className="h-16 flex-shrink-0 bg-white border-b border-[#DCE5DF] flex items-center justify-between px-6 z-10">
+        <header className="h-16 flex-shrink-0 bg-white/85 backdrop-blur-sm border-b border-[#e5eee9] flex items-center justify-between px-6 z-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => onNav("history")}
-              className="p-1.5 rounded-lg text-[#69766F] hover:text-[#24312B] hover:bg-[#F5F7F6] transition-colors"
+              className="p-1.5 rounded-xl text-[#68766f] hover:text-[#176b4b] hover:bg-[#edf7f1] transition-colors"
               title="Quay lại lịch sử"
               aria-label="Quay lại lịch sử"
             >
@@ -666,12 +672,12 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-[15.5px] font-bold text-[#24312B] leading-tight">
+                <h1 className="text-[17.5px] font-bold text-[#172b25] leading-tight">
                   {report.title}
                 </h1>
                 <Badge variant="primary">Báo cáo hoàn chỉnh</Badge>
               </div>
-              <p className="text-[12px] text-[#69766F] mt-0.5">
+              <p className="text-[12.5px] text-[#75817b] mt-0.5">
                 Ngày ghi: {report.date} · Thời lượng: {report.duration} · Ngữ cảnh: {report.context}
               </p>
             </div>
@@ -700,7 +706,7 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
         {/* Body Layout: 60 / 40 Split */}
         <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
           {/* ── LEFT: Video, Timeline & Transcript (60%) ───── */}
-          <div className="flex-1 lg:flex-[6] min-w-0 flex flex-col overflow-y-auto p-5 space-y-4 border-r border-[#DCE5DF]">
+          <div className="flex-1 lg:flex-[6] min-w-0 flex flex-col overflow-y-auto p-5 space-y-4 border-r border-[#e5eee9]">
             {/* Video Player Box */}
             <div className="w-full aspect-video min-h-[300px] max-h-[520px] rounded-2xl overflow-hidden bg-black border border-[#DCE5DF] relative group select-none shadow-md flex items-center justify-center">
               {videoUrl ? (
@@ -782,8 +788,12 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                   {/* Cảnh báo và giải pháp khi trình duyệt không giải mã được video */}
                   {videoError && (
                     <div className="absolute inset-0 z-30 bg-black/90 flex flex-col items-center justify-center p-6 text-center text-white space-y-3">
-                      <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold">
-                        ⚠️
+                      <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                          <line x1="12" y1="9" x2="12" y2="13" />
+                          <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
                       </div>
                       <div className="space-y-1">
                         <p className="font-semibold text-[14px]">Không thể giải mã trực tiếp khung hình video</p>
@@ -953,61 +963,63 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
 
             {/* Thanh phụ trợ video: Mở tab mới, tải về máy, chuyển controls */}
             {videoUrl && (
-              <div className="flex items-center justify-between px-3 py-2 text-[12px] bg-white rounded-xl border border-[#DCE5DF] shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12.5px] bg-white rounded-[14px] border border-[#e5eee9]">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-[#276749] flex-shrink-0" />
-                  <span className="font-semibold text-[#24312B] flex-shrink-0">Tệp video:</span>
-                  <span className="font-mono text-[11.5px] text-[#69766F] truncate max-w-[180px] sm:max-w-[280px]">
-                    {videoUrl.split("/").pop()}
+                  <span className="w-2 h-2 rounded-full bg-[#176b4b] flex-shrink-0" />
+                  <span className="font-semibold text-[#172b25] flex-shrink-0">
+                    Video bài thuyết trình
+                  </span>
+                  <span className="text-[#75817b] text-[12px] hidden sm:inline">
+                    · Phiên #{report.sessionId}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <button
                     type="button"
                     onClick={() => setUseNativeControls(!useNativeControls)}
-                    className="text-[#276749] font-medium hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[#176b4b] font-medium hover:underline cursor-pointer"
                   >
                     {useNativeControls ? "Ẩn điều khiển gốc" : "Dùng điều khiển gốc"}
                   </button>
-                  <span className="text-[#DCE5DF]">|</span>
+                  <span className="text-[#dce6e0]">|</span>
                   <a
                     href={videoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#276749] font-medium hover:underline flex items-center gap-1"
+                    className="text-[#176b4b] font-medium hover:underline"
                   >
-                    Mở tab mới ↗
+                    Mở tab mới
                   </a>
-                  <span className="text-[#DCE5DF]">|</span>
+                  <span className="text-[#dce6e0]">|</span>
                   <a
                     href={videoUrl}
                     download
-                    className="text-[#276749] font-medium hover:underline flex items-center gap-1"
+                    className="text-[#176b4b] font-medium hover:underline"
                   >
-                    Tải về ⤓
+                    Tải về
                   </a>
                 </div>
               </div>
             )}
 
             {/* Event Timeline & Warnings */}
-            <Card className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[12px] font-semibold text-[#69766F] uppercase tracking-wider">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
                   Dòng thời gian sự kiện
                 </p>
-                <div className="flex items-center gap-3 text-[11.5px] text-[#69766F]">
+                <div className="flex items-center gap-3.5 text-[12.5px] text-[#68766f]">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#C24141]" />
-                    <span>⚠️ Cần lưu ý</span>
+                    <span>Cần lưu ý</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#B7791F]" />
-                    <span>💬 Từ đệm</span>
+                    <span>Từ đệm</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
-                    <span>⚡ Nhịp điệu</span>
+                    <span>Nhịp điệu</span>
                   </span>
                 </div>
               </div>
@@ -1050,13 +1062,13 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
 
               {/* Marker Legend Detailed List */}
               <div
-                className="flex flex-col gap-1.5 pt-2 border-t border-[#DCE5DF] max-h-[220px] overflow-y-auto overscroll-contain pr-1 custom-scroll"
+                className="flex flex-col gap-1 pt-2.5 border-t border-[#e5eee9] max-h-[220px] overflow-y-auto overscroll-contain pr-1 custom-scroll"
                 style={{
                   overscrollBehavior: "contain",
                 }}
               >
                 {report.timelineMarkers.length === 0 ? (
-                  <p className="text-center py-3 text-[12px] text-[#69766F] italic">
+                  <p className="text-center py-3 text-[12.5px] text-[#75817b] italic">
                     Không ghi nhận sự kiện bất thường nào trong bài thuyết trình.
                   </p>
                 ) : (
@@ -1064,13 +1076,21 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                     <div
                       key={i}
                       onClick={() => handleMarkerClick(m)}
-                      className="flex items-center justify-between text-[12px] p-2 rounded-lg hover:bg-[#F5F7F6] cursor-pointer transition-colors group/item"
+                      className="flex items-center justify-between gap-3 text-[13px] px-3 py-2 rounded-xl hover:bg-[#f4faf6] cursor-pointer transition-colors group/item"
                       title="Nhấn để tua video đến thời điểm này"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[12px]">{m.symbol}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`font-semibold ${
+                          className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                            m.severity === "Cần lưu ý"
+                              ? "bg-[#C24141]"
+                              : m.severity === "Từ đệm"
+                                ? "bg-[#B7791F]"
+                                : "bg-[#3B82F6]"
+                          }`}
+                        />
+                        <span
+                          className={`font-semibold flex-shrink-0 ${
                             m.severity === "Cần lưu ý"
                               ? "text-[#C24141]"
                               : m.severity === "Từ đệm"
@@ -1080,22 +1100,22 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                         >
                           {m.severity}:
                         </span>
-                        <span className="text-[#24312B]">{m.label}</span>
+                        <span className="text-[#172b25] truncate">{m.label}</span>
                       </div>
-                      <span className="text-[11px] font-mono text-[#69766F] group-hover/item:text-[#276749] flex items-center gap-1 font-medium bg-[#E8F1EB]/50 group-hover/item:bg-[#E8F1EB] px-2 py-0.5 rounded">
-                        ▶ {formatTime(m.timestamp ?? (m.pct / 100) * videoDuration)}
+                      <span className="text-[11.5px] font-mono text-[#68766f] group-hover/item:text-[#176b4b] font-medium bg-[#edf7f1] px-2.5 py-0.5 rounded-lg flex-shrink-0 tabular-nums">
+                        {formatTime(m.timestamp ?? (m.pct / 100) * videoDuration)}
                       </span>
                     </div>
                   ))
                 )}
               </div>
-            </Card>
+            </div>
 
             {/* Speech Transcript */}
-            <Card className="p-5 space-y-3">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <p className="text-[12px] font-semibold text-[#69766F] uppercase tracking-wider">
+                  <p className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
                     Bản ghi lời nói (Transcript)
                   </p>
                   {report.transcriptSource && (
@@ -1115,9 +1135,9 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                   <button
                     type="button"
                     onClick={handleCopyTranscript}
-                    className="text-[11.5px] font-medium px-2.5 py-1 rounded-lg border border-[#DCE5DF] text-[#69766F] hover:text-[#24312B] hover:bg-[#F5F7F6] transition-colors cursor-pointer"
+                    className="text-[12px] font-medium px-2.5 py-1 rounded-lg border border-[#dce6e0] text-[#68766f] hover:text-[#172b25] hover:bg-[#f4faf6] transition-colors cursor-pointer"
                   >
-                    {copiedTranscript ? "✓ Đã sao chép" : "Sao chép"}
+                    {copiedTranscript ? "Đã sao chép" : "Sao chép"}
                   </button>
                 </div>
               </div>
@@ -1134,14 +1154,14 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                         onClick={() => handleSeekToTime(seg.start_sec)}
                         className={`w-full text-left flex items-start gap-3 px-3 py-2 rounded-xl border transition-all cursor-pointer ${
                           isActive
-                            ? "bg-[#E8F1EB] border-[#276749]/40 text-[#24312B]"
-                            : "bg-[#F5F7F6]/60 border-transparent hover:bg-[#F5F7F6] hover:border-[#DCE5DF]"
+                            ? "bg-[#edf7f1] border-[#176b4b]/35 text-[#172b25]"
+                            : "bg-[#f6faf8] border-transparent hover:bg-[#edf7f1]/70 hover:border-[#dcefe4]"
                         }`}
                       >
-                        <span className="font-mono text-[11px] font-semibold text-[#276749] bg-white border border-[#DCE5DF] rounded-md px-1.5 py-0.5 flex-shrink-0 mt-0.5">
+                        <span className="font-mono text-[11.5px] font-semibold text-[#176b4b] bg-white border border-[#dce6e0] rounded-md px-1.5 py-0.5 flex-shrink-0 mt-0.5">
                           {formatTime(seg.start_sec)}
                         </span>
-                        <span className="text-[13px] leading-relaxed text-[#24312B]">
+                        <span className="text-[13.5px] leading-relaxed text-[#172b25]">
                           {renderHighlightedTranscript(seg.text)}
                         </span>
                       </button>
@@ -1149,19 +1169,19 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                   })}
                 </div>
               ) : (
-                <p className="text-[13px] text-[#24312B] leading-relaxed">
+                <p className="text-[13.5px] text-[#172b25] leading-relaxed">
                   {renderHighlightedTranscript(report.transcript)}
                 </p>
               )}
-            </Card>
+            </div>
           </div>
 
           {/* ── RIGHT: Prioritized Evaluation & Analysis (40%) ─── */}
           <div className="flex-1 lg:flex-[4] min-w-0 flex flex-col gap-4 overflow-y-auto p-5">
             {/* 1. TỔNG QUAN & ĐIỂM SỐ CHÍNH */}
-            <Card className="p-5 space-y-4">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-[12px] font-semibold text-[#69766F] uppercase tracking-wider">
+                <p className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
                   1. Tổng quan &amp; Điểm số chính
                 </p>
                 <Badge variant={report.overallScore >= 80 ? "success" : "neutral"}>
@@ -1173,10 +1193,10 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                 <div className="relative flex-shrink-0">
                   <ScoreRing score={report.overallScore} />
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-[24px] font-bold text-[#24312B] leading-none">
+                    <span className="text-[24px] font-bold text-[#172b25] leading-none">
                       {report.overallScore}
                     </span>
-                    <span className="text-[10px] font-semibold text-[#69766F] uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold text-[#75817b] uppercase tracking-wide">
                       / 100
                     </span>
                   </div>
@@ -1191,20 +1211,20 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
               </div>
 
               {/* Grade Banner */}
-              <div className="flex items-center gap-3 bg-[#F5F7F6] border border-[#DCE5DF] rounded-xl p-3 text-[12px]">
-                <div className="w-9 h-9 rounded-lg bg-[#E8F1EB] border border-[#D4E5D9] font-bold text-[#276749] text-base flex items-center justify-center flex-shrink-0">
+              <div className="flex items-center gap-3 bg-[#f5faf7] border border-[#dcefe4] rounded-xl p-3 text-[13px]">
+                <div className="w-9 h-9 rounded-lg bg-[#dff3e8] font-bold text-[#176b4b] text-[14px] flex items-center justify-center flex-shrink-0">
                   {report.grade}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-semibold text-[#24312B]">{report.gradeDescription}</p>
-                  <p className="text-[#69766F] text-[11px] truncate">
+                  <p className="font-semibold text-[#172b25]">{report.gradeDescription}</p>
+                  <p className="text-[#75817b] text-[12px] truncate">
                     Xếp hạng theo thang đo AI Coach
                   </p>
                 </div>
                 {report.trendScore !== null && report.trendScore !== 0 && (
                   <div
-                    className={`ml-auto font-medium text-right whitespace-nowrap ${
-                      report.trendScore > 0 ? "text-[#276749]" : "text-[#C24141]"
+                    className={`ml-auto font-semibold text-right whitespace-nowrap ${
+                      report.trendScore > 0 ? "text-[#176b4b]" : "text-[#C24141]"
                     }`}
                   >
                     {report.trendScore > 0 ? "+" : ""}
@@ -1215,14 +1235,14 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
 
               {/* Target WPM Comparison */}
               {currentUser?.targetWpm && (
-                <div className="flex items-center justify-between text-[11.5px] px-3 py-2 rounded-lg bg-[#F5F7F6]/70 border border-[#DCE5DF]">
-                  <span className="text-[#69766F]">
-                    Tốc độ thực tế: <strong className="text-[#24312B]">{report.rawMetrics.wpm} WPM</strong> (Mục tiêu: {currentUser.targetWpm} WPM)
+                <div className="flex items-center justify-between text-[12.5px] px-3 py-2 rounded-xl bg-[#f5faf7] border border-[#dcefe4]">
+                  <span className="text-[#68766f]">
+                    Tốc độ thực tế: <strong className="text-[#172b25]">{report.rawMetrics.wpm} WPM</strong> (Mục tiêu: {currentUser.targetWpm} WPM)
                   </span>
                   <span
                     className={`font-semibold ${
                       Math.abs(report.rawMetrics.wpm - currentUser.targetWpm) <= 15
-                        ? "text-[#276749]"
+                        ? "text-[#176b4b]"
                         : "text-[#B7791F]"
                     }`}
                   >
@@ -1234,54 +1254,50 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                   </span>
                 </div>
               )}
-            </Card>
+            </div>
 
             {/* 2. NHỮNG ĐIỂM LÀM TỐT */}
-            <Card className="p-4 space-y-2 border-l-4 border-l-[#276749]">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-[12px] font-bold text-[#24312B] uppercase tracking-wider">
-                    2. Những điểm làm tốt
-                  </span>
-                </div>
+                <span className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
+                  2. Những điểm làm tốt
+                </span>
                 <Badge variant="success">Điểm mạnh</Badge>
               </div>
 
-              <p className="text-[12.5px] font-semibold text-[#24312B]">
+              <p className="text-[14px] font-semibold text-[#172b25]">
                 {report.strengths.title}
               </p>
-              <p className="text-[12px] text-[#69766F] leading-relaxed">
+              <p className="text-[13px] text-[#68766f] leading-relaxed">
                 {report.strengths.description}
               </p>
-            </Card>
+            </div>
 
             {/* 3. NHỮNG ĐIỂM CẦN CẢI THIỆN */}
-            <Card className="p-4 space-y-2 border-l-4 border-l-[#B7791F]">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-[12px] font-bold text-[#24312B] uppercase tracking-wider">
-                    3. Những điểm cần cải thiện
-                  </span>
-                </div>
+                <span className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
+                  3. Những điểm cần cải thiện
+                </span>
                 <Badge variant="warning">Cần tối ưu</Badge>
               </div>
 
-              <p className="text-[12.5px] font-semibold text-[#24312B]">
+              <p className="text-[14px] font-semibold text-[#172b25]">
                 {report.improvements.title}
               </p>
-              <p className="text-[12px] text-[#69766F] leading-relaxed">
+              <p className="text-[13px] text-[#68766f] leading-relaxed">
                 {report.improvements.description}
               </p>
-            </Card>
+            </div>
 
             {/* 4. CÁC CHỈ SỐ CHI TIẾT & BIỂU ĐỒ (RADAR) */}
-            <Card className="p-5 space-y-3">
-              <p className="text-[12px] font-semibold text-[#69766F] uppercase tracking-wider">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-3">
+              <p className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
                 4. Phân tích đa chiều (Biểu đồ Radar)
               </p>
               <div className="flex flex-col items-center gap-3">
                 <RadarChart metrics={report.radarMetrics} />
-                <div className="grid grid-cols-5 gap-1.5 w-full pt-2 border-t border-[#DCE5DF] text-center">
+                <div className="grid grid-cols-5 gap-1.5 w-full pt-2.5 border-t border-[#e5eee9] text-center">
                   {[
                     {
                       label: "WPM",
@@ -1305,35 +1321,33 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                     },
                   ].map(({ label, value }) => (
                     <div key={label}>
-                      <span className="text-[12px] font-bold text-[#24312B] block">
+                      <span className="text-[13px] font-bold text-[#172b25] block">
                         {value}
                       </span>
-                      <span className="text-[10px] text-[#69766F] font-medium">
+                      <span className="text-[11.5px] text-[#75817b] font-medium">
                         {label}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
-            </Card>
+            </div>
 
             {/* 5. KHUYẾN NGHỊ LUYỆN TẬP TIẾP THEO */}
-            <Card className="p-4 space-y-2 border-l-4 border-l-[#276749]">
+            <div className="bg-white border border-[#e5eee9] rounded-[19px] p-5 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-[12px] font-bold text-[#24312B] uppercase tracking-wider">
-                    5. Khuyến nghị luyện tập tiếp theo
-                  </span>
-                </div>
+                <span className="text-[13px] font-bold text-[#172b25] uppercase tracking-wider">
+                  5. Khuyến nghị luyện tập tiếp theo
+                </span>
               </div>
 
-              <p className="text-[12.5px] font-semibold text-[#24312B]">
+              <p className="text-[14px] font-semibold text-[#172b25]">
                 {report.recommendation.title}
               </p>
-              <p className="text-[12px] text-[#69766F] leading-relaxed">
+              <p className="text-[13px] text-[#68766f] leading-relaxed">
                 {report.recommendation.description}
               </p>
-            </Card>
+            </div>
           </div>
         </div>
       </div>

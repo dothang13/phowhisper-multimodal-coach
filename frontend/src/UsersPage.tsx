@@ -1,22 +1,27 @@
 import { useState, useEffect } from "react";
 import Sidebar from "./Sidebar";
 import { User, UserStatus as Status } from "./types";
-import { SEED_USERS } from "./mocks/mockUsers";
-import { Button, Card } from "./components/common";
+import { Button } from "./components/common";
 import { adminService } from "./services";
 
 const PAGE_SIZE = 10;
-const TOTAL = 150;
 
 /* ── Status badge ────────────────────────────────────────── */
 function StatusBadge({ status }: { status: Status }) {
   const active = status === "active";
   return (
     <span
-      className={`font-medium text-[12.5px] ${
-        active ? "text-[#276749]" : "text-[#C24141]"
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold whitespace-nowrap ${
+        active
+          ? "bg-[#e3f4eb] text-[#1f7a53]"
+          : "bg-[#fff0f0] text-[#C24141]"
       }`}
     >
+      <span
+        className={`w-1.5 h-1.5 rounded-full ${
+          active ? "bg-[#1f7a53]" : "bg-[#C24141]"
+        }`}
+      />
       {active ? "Hoạt động" : "Bị khóa"}
     </span>
   );
@@ -26,8 +31,8 @@ function StatusBadge({ status }: { status: Status }) {
 function Toast({ message, visible }: { message: string; visible: boolean }) {
   if (!visible) return null;
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#24312B] text-white text-[12.5px] font-medium px-4 py-3 rounded-xl border border-white/10 animate-fade-in">
-      <span className="text-[#276749] bg-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#172b25] text-white text-[13px] font-medium px-4 py-3 rounded-xl border border-white/10 animate-fade-in">
+      <span className="text-[#176b4b] bg-[#dff3e8] rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">
         ✓
       </span>
       <span>{message}</span>
@@ -51,24 +56,24 @@ function ConfirmModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-[#24312B]/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#172b25]/40 backdrop-blur-sm"
         onClick={onCancel}
       />
-      <Card className="relative bg-white w-full max-w-sm p-6 space-y-4 z-10 border-[#DCE5DF]">
-        <h3 className="text-[16px] font-bold text-[#24312B] leading-snug">
+      <div className="relative bg-white w-full max-w-sm rounded-[19px] border border-[#e5eee9] p-6 space-y-4 z-10">
+        <h3 className="text-[16px] font-bold text-[#172b25] leading-snug">
           {isBan ? "Khóa tài khoản người dùng?" : "Mở khóa tài khoản?"}
         </h3>
-        <p className="text-[12.5px] text-[#69766F] leading-relaxed">
+        <p className="text-[13px] text-[#68766f] leading-relaxed">
           {isBan ? (
             <>
               Bạn sắp khóa tài khoản{" "}
-              <span className="font-semibold text-[#24312B]">{user.name}</span>.
+              <span className="font-semibold text-[#172b25]">{user.name}</span>.
               Sinh viên này sẽ không thể tiếp tục đăng nhập hệ thống.
             </>
           ) : (
             <>
               Khôi phục quyền truy cập hệ thống cho sinh viên{" "}
-              <span className="font-semibold text-[#24312B]">{user.name}</span>.
+              <span className="font-semibold text-[#172b25]">{user.name}</span>.
             </>
           )}
         </p>
@@ -78,7 +83,7 @@ function ConfirmModal({
             type="button"
             variant="secondary"
             size="sm"
-            className="flex-1 justify-center"
+            className="flex-1 justify-center rounded-xl"
             onClick={onCancel}
           >
             Hủy
@@ -87,13 +92,13 @@ function ConfirmModal({
             type="button"
             variant={isBan ? "danger" : "primary"}
             size="sm"
-            className="flex-1 justify-center"
+            className="flex-1 justify-center rounded-xl"
             onClick={onConfirm}
           >
             {isBan ? "Xác nhận khóa" : "Mở khóa"}
           </Button>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
@@ -103,11 +108,12 @@ interface UsersPageProps {
 }
 
 export default function UsersPage({ onNav }: UsersPageProps) {
-  const [users, setUsers] = useState<User[]>(SEED_USERS);
-  const [totalCount, setTotalCount] = useState(TOTAL);
+  const [users, setUsers] = useState<User[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">("all");
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ msg: string; key: number } | null>(null);
   const [modal, setModal] = useState<{
     user: User;
@@ -122,6 +128,7 @@ export default function UsersPage({ onNav }: UsersPageProps) {
         skip: (page - 1) * PAGE_SIZE,
         limit: PAGE_SIZE,
         search: search.trim() || undefined,
+        status_filter: statusFilter,
       })
       .then((res) => {
         if (mounted) {
@@ -145,7 +152,7 @@ export default function UsersPage({ onNav }: UsersPageProps) {
     return () => {
       mounted = false;
     };
-  }, [page, search]);
+  }, [page, search, statusFilter]);
 
   function showToast(msg: string) {
     setToast({ msg, key: Date.now() });
@@ -159,11 +166,7 @@ export default function UsersPage({ onNav }: UsersPageProps) {
     try {
       await adminService.updateUserStatus(user.id, targetStatus);
       setUsers((prev) =>
-        prev.map((u) =>
-          u.id === user.id
-            ? { ...u, status: targetStatus }
-            : u
-        )
+        prev.map((u) => (u.id === user.id ? { ...u, status: targetStatus } : u))
       );
       showToast(
         action === "ban"
@@ -177,190 +180,260 @@ export default function UsersPage({ onNav }: UsersPageProps) {
     }
   }
 
-  const filtered = users;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
-    <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
+    <div
+      className="flex h-screen overflow-hidden font-[Inter,sans-serif] text-[#172b25]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 80% 0%, #e7f7ee 0%, #f5faf7 38%, #f4faf6 75%)",
+      }}
+    >
       <Sidebar userRole="admin" activeItem="users" onNav={onNav} />
 
       {/* ── MAIN CONTENT ──────────────────────────────────── */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Header */}
-        <header className="h-16 flex-shrink-0 bg-white border-b border-[#DCE5DF] px-6 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-10">
-          <div>
-            <h1 className="text-[17px] font-bold text-[#24312B] tracking-tight leading-tight">
-              Quản lý người dùng
-            </h1>
-          </div>
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto relative">
+        {/* Soft decorative top-right pastel wave & sparkles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 w-[480px] h-[160px] overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 480 160" className="w-full h-full" preserveAspectRatio="none">
+            <path d="M110,0 C190,65 320,30 480,100 L480,0 Z" fill="#dff3e8" opacity="0.7" />
+            <path d="M230,0 C295,55 390,40 480,75 L480,0 Z" fill="#d3efe0" opacity="0.55" />
+          </svg>
+          <span className="absolute top-6 right-[290px] text-[#7bc9a5] text-[16px] opacity-65">✦</span>
+          <span className="absolute top-12 right-[265px] text-[#7bc9a5] text-[11px] opacity-55">✦</span>
+        </div>
 
-          {/* Search Box */}
-          <div className="relative w-full sm:w-64">
-            <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#69766F]"
-              width="14"
-              height="14"
-              viewBox="0 0 15 15"
-              fill="none"
-            >
-              <circle
-                cx="6.5"
-                cy="6.5"
-                r="5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M10.5 10.5l3 3"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Tìm theo tên hoặc MSSV..."
-              className="w-full h-9 bg-[#F5F7F6] border border-[#DCE5DF] text-[12.5px] text-[#24312B] font-medium rounded-lg pl-9 pr-3 outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] focus:bg-white transition-all placeholder:text-[#69766F]/60"
-            />
-          </div>
-        </header>
+        <div className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pt-5 pb-6 space-y-5 flex-1">
+          {/* Header */}
+          <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-[24px] sm:text-[26px] font-bold text-[#172b25] tracking-tight leading-tight">
+                  Quản lý người dùng
+                </h1>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#edf7f1] border border-[#d7e9de] text-[#286b50] text-[12px] font-semibold">
+                  Tổng: {totalCount} tài khoản
+                </span>
+              </div>
+              <p className="text-[13.5px] text-[#75817b] mt-0.5">
+                Tìm kiếm, lọc trạng thái và quản lý quyền truy cập của sinh viên
+              </p>
+            </div>
+          </header>
 
-        {/* Content Body */}
-        <div className="p-6 sm:p-8 space-y-6">
           {/* Stat Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { label: "Tổng người dùng", value: totalCount, sub: "+12 tuần này" },
               {
-                label: "Đang hoạt động",
-                value: users.filter((u) => u.status === "active").length,
+                label: "Tổng kết quả phù hợp",
+                value: loading ? "—" : totalCount,
+                sub: "Theo bộ lọc hiện tại",
+                highlight: false,
+              },
+              {
+                label: "Đang hoạt động (trang này)",
+                value: loading ? "—" : users.filter((u) => u.status === "active").length,
                 sub: "Tài khoản bình thường",
                 highlight: true,
               },
               {
-                label: "Tài khoản bị khóa",
-                value: users.filter((u) => u.status === "banned").length,
-                sub: "Tạm đình chỉ",
+                label: "Đang bị khóa (trang này)",
+                value: loading ? "—" : users.filter((u) => u.status === "banned").length,
+                sub: "Tạm đình chỉ truy cập",
+                highlight: false,
               },
             ].map(({ label, value, sub, highlight }) => (
-              <Card key={label} className="p-4 space-y-1">
-                <p className="text-[12px] font-medium text-[#69766F]">{label}</p>
+              <div
+                key={label}
+                className="bg-white border border-[#e5eee9] rounded-[19px] px-5 py-4 space-y-1"
+              >
+                <p className="text-[12.5px] font-medium text-[#68766f]">{label}</p>
                 <p
-                  className={`text-[22px] font-bold ${
-                    highlight ? "text-[#276749]" : "text-[#24312B]"
+                  className={`text-[22px] font-bold tabular-nums ${
+                    highlight ? "text-[#176b4b]" : "text-[#172b25]"
                   }`}
                 >
                   {value}
                 </p>
-                <p className="text-[11px] text-[#69766F]">{sub}</p>
-              </Card>
+                <p className="text-[12px] text-[#75817b]">{sub}</p>
+              </div>
             ))}
-          </div>
+          </section>
 
-          {/* Table Card */}
-          <Card className="overflow-hidden p-0">
+          {/* Search, Status Filter & Table */}
+          <section className="overflow-hidden bg-white border border-[#e5eee9] rounded-[19px]">
+            {/* Filter Toolbar */}
+            <div className="px-6 py-4 border-b border-[#e5eee9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                {(
+                  [
+                    { key: "all", label: "Tất cả" },
+                    { key: "active", label: "Hoạt động" },
+                    { key: "banned", label: "Bị khóa" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(item.key);
+                      setPage(1);
+                    }}
+                    className={`text-[12.5px] font-medium px-3.5 py-1.5 rounded-full border transition-all ${
+                      statusFilter === item.key
+                        ? "bg-[#176b4b] text-white border-[#176b4b] font-semibold"
+                        : "bg-[#f5faf7] text-[#68766f] border-[#dcefe4] hover:bg-[#edf7f1]"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full sm:w-72">
+                <svg
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#75817b]"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 15 15"
+                  fill="none"
+                >
+                  <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M10.5 10.5l3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Tìm theo tên, email hoặc mã..."
+                  className="w-full h-9 bg-[#f5faf7] border border-[#dcefe4] text-[13px] text-[#172b25] font-medium rounded-xl pl-9 pr-3.5 outline-none focus:border-[#176b4b] focus:ring-1 focus:ring-[#176b4b] focus:bg-white transition-all placeholder:text-[#75817b]/70"
+                />
+              </div>
+            </div>
+
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[12.5px]">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="bg-[#F5F7F6] border-b border-[#DCE5DF] text-[#69766F] uppercase tracking-wider font-semibold text-[11px]">
-                    <th className="px-6 py-3.5">Mã người dùng</th>
-                    <th className="px-6 py-3.5">Họ và tên</th>
-                    <th className="px-6 py-3.5">Email</th>
-                    <th className="px-6 py-3.5">Số phiên luyện</th>
-                    <th className="px-6 py-3.5">Trạng thái</th>
-                    <th className="px-6 py-3.5">Thao tác</th>
+                  <tr className="bg-[#f5faf7] border-b border-[#e5eee9] text-[#68766f] uppercase tracking-wider font-semibold text-[11.5px] whitespace-nowrap">
+                    <th className="px-4 py-3">Mã người dùng</th>
+                    <th className="px-4 py-3">Họ và tên</th>
+                    <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Số phiên luyện</th>
+                    <th className="px-4 py-3 text-center">Trạng thái</th>
+                    <th className="px-4 py-3 text-center">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DCE5DF]">
-                  {filtered.map((user) => {
-                    const isBanned = user.status === "banned";
-                    return (
-                      <tr
-                        key={user.id}
-                        className="hover:bg-[#F5F7F6]/50 transition-colors"
-                      >
-                        <td className="px-6 py-3.5 font-mono text-[#69766F]">
-                          {user.id}
-                        </td>
-                        <td className="px-6 py-3.5 font-semibold text-[#24312B]">
-                          {user.name}
-                        </td>
-                        <td className="px-6 py-3.5 text-[#69766F]">
-                          {user.email}
-                        </td>
-                        <td className="px-6 py-3.5 font-medium text-[#24312B]">
-                          {user.sessions} phiên
-                        </td>
-                        <td className="px-6 py-3.5">
-                          <StatusBadge status={user.status} />
-                        </td>
-                        <td className="px-6 py-3.5">
-                          {isBanned ? (
-                            <Button
-                              type="button"
-                              variant="primary"
-                              size="sm"
-                              className="w-20 justify-center"
-                              onClick={() =>
-                                setModal({ user, action: "unban" })
-                              }
-                            >
-                              Mở khóa
-                            </Button>
-                          ) : (
-                            <Button
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              className="w-20 justify-center hover:text-[#C24141] hover:border-[#C24141]/40"
-                              onClick={() => setModal({ user, action: "ban" })}
-                            >
-                              Khóa
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                <tbody className="divide-y divide-[#e5eee9]">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-[#75817b]">
+                        Đang tải danh sách người dùng...
+                      </td>
+                    </tr>
+                  ) : users.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-[#75817b]">
+                        Không tìm thấy người dùng nào phù hợp.
+                      </td>
+                    </tr>
+                  ) : (
+                    users.map((user) => {
+                      const isBanned = user.status === "banned";
+                      return (
+                        <tr
+                          key={user.id}
+                          className="hover:bg-[#f6fbf8] transition-colors"
+                        >
+                          <td className="px-4 py-3.5 font-mono text-[#68766f] whitespace-nowrap">
+                            {user.id}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[#172b25] whitespace-nowrap">
+                            {user.name}
+                          </td>
+                          <td className="px-4 py-3.5 text-[#68766f] max-w-[190px] xl:max-w-[260px] truncate">
+                            {user.email}
+                          </td>
+                          <td className="px-4 py-3.5 font-medium text-[#172b25] tabular-nums whitespace-nowrap">
+                            {user.sessions} phiên
+                          </td>
+                          <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                            <StatusBadge status={user.status} />
+                          </td>
+                          <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                            {isBanned ? (
+                              <button
+                                type="button"
+                                onClick={() => setModal({ user, action: "unban" })}
+                                className="w-[92px] h-8 inline-flex items-center justify-center rounded-xl bg-[#176b4b] hover:bg-[#14583e] text-white text-[12.5px] font-semibold transition-colors whitespace-nowrap"
+                              >
+                                Mở khóa
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setModal({ user, action: "ban" })}
+                                className="w-[92px] h-8 inline-flex items-center justify-center rounded-xl bg-white border border-[#dce6e0] text-[#172b25] hover:text-[#C24141] hover:border-[#f2d0d0] hover:bg-[#fff5f5] text-[12.5px] font-semibold transition-colors whitespace-nowrap"
+                              >
+                                Khóa
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
 
             {/* Pagination Footer */}
-            <div className="flex items-center justify-between px-6 py-3 border-t border-[#DCE5DF] text-[12px] text-[#69766F] bg-white">
+            <div className="flex items-center justify-between px-6 py-3.5 border-t border-[#e5eee9] text-[12.5px] text-[#68766f] bg-white">
               <span>
-                Hiển thị {filtered.length}/{totalCount} người dùng
+                Hiển thị {users.length}/{totalCount} người dùng
               </span>
-              <div className="flex items-center gap-1.5">
-                <Button
+              <div className="flex items-center gap-2">
+                <button
                   type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={page === 1}
+                  disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="h-8 px-3 rounded-xl border border-[#dce6e0] bg-white text-[#172b25] font-medium hover:bg-[#f4faf6] disabled:opacity-45"
                 >
                   Trước
-                </Button>
-                <span className="px-2 font-medium text-[#24312B]">
-                  {page} / {totalPages}
+                </button>
+                <span className="font-semibold text-[#172b25] px-1">
+                  Trang {page} / {totalPages}
                 </span>
-                <Button
+                <button
                   type="button"
-                  variant="secondary"
-                  size="sm"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="h-8 px-3 rounded-xl border border-[#dce6e0] bg-white text-[#172b25] font-medium hover:bg-[#f4faf6] disabled:opacity-45"
                 >
                   Sau
-                </Button>
+                </button>
               </div>
             </div>
-          </Card>
+          </section>
+        </div>
+
+        {/* Soft bottom rolling pastel hills */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-auto w-full h-14 overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 1440 56" className="w-full h-full" preserveAspectRatio="none">
+            <path
+              d="M0,40 C260,10 520,50 820,26 C1080,6 1280,40 1440,20 L1440,56 L0,56 Z"
+              fill="#e4f5eb"
+            />
+          </svg>
         </div>
       </main>
 

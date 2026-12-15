@@ -55,19 +55,36 @@ export default function Sidebar({ userRole, activeItem, onNav, onLogout }: Sideb
   };
 
   return (
-    <aside className="w-16 md:w-60 flex-shrink-0 bg-white border-r border-[#DCE5DF] flex flex-col py-6 px-2 md:px-4 gap-2 transition-all">
+    <aside className="relative overflow-hidden w-16 md:w-60 flex-shrink-0 bg-white border-r border-[#DCE5DF] flex flex-col py-6 px-2 md:px-4 gap-2 transition-all">
+      {/* Subtle rolling pastel hills at bottom of sidebar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 overflow-hidden opacity-90 z-0"
+      >
+        <svg viewBox="0 0 240 224" className="w-full h-full" preserveAspectRatio="none">
+          <path
+            d="M-20,224 L-20,130 C30,85 95,92 150,118 C195,140 225,112 260,96 L260,224 Z"
+            fill="#eef8f2"
+          />
+          <path
+            d="M-15,224 L-15,152 C45,115 110,132 170,108 C205,94 230,104 255,118 L255,224 Z"
+            fill="#e3f4ea"
+            opacity="0.65"
+          />
+        </svg>
+      </div>
       {/* Logo */}
-      <div className="flex items-center justify-center md:justify-start px-1 md:px-2 mb-6">
+      <div className="flex items-center justify-center md:justify-start px-1 md:px-2 mb-4">
         <BrandLogo
-          height={34}
-          className="w-full max-w-[48px] md:max-w-[150px] h-auto"
+          height={68}
+          className="w-auto max-w-[48px] md:max-w-[210px] h-12 md:h-16"
         />
       </div>
 
       {/* Role badge */}
       <div className="px-1 md:px-2 mb-2 flex justify-center md:justify-start">
         <span
-          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-2 md:px-2.5 py-1 rounded-full ${
+          className={`inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-wide px-2.5 md:px-3 py-1 rounded-full ${
             isAdmin
               ? "bg-[#F5F7F6] text-[#24312B] border border-[#DCE5DF]"
               : "bg-[#E8F1EB] text-[#276749] border border-[#D4E5D9]"
@@ -83,7 +100,7 @@ export default function Sidebar({ userRole, activeItem, onNav, onLogout }: Sideb
       </div>
 
       {/* Nav links */}
-      <nav className="flex flex-col gap-1 flex-1">
+      <nav className="relative z-10 flex flex-col gap-1 flex-1">
         {navItems.map(({ id, label, Icon }) => {
           const active = id === activeItem;
           return (
@@ -110,10 +127,10 @@ export default function Sidebar({ userRole, activeItem, onNav, onLogout }: Sideb
       </nav>
 
       {/* User profile & Logout */}
-      <div className="pt-4 border-t border-[#DCE5DF] flex flex-col md:flex-row items-center justify-center md:justify-between px-1 md:px-2 gap-2">
+      <div className="relative z-10 pt-4 border-t border-[#DCE5DF]/80 flex flex-col md:flex-row items-center justify-center md:justify-between px-1 md:px-2 gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden ${
               isAdmin ? "bg-[#24312B] text-white" : "bg-[#276749] text-white"
             }`}
           >
@@ -124,16 +141,16 @@ export default function Sidebar({ userRole, activeItem, onNav, onLogout }: Sideb
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-white text-[11px] font-bold">
+              <span className="text-white text-[11.5px] font-bold">
                 {displayAvatar}
               </span>
             )}
           </div>
           <div className="hidden md:block min-w-0">
-            <p className="text-[12.5px] font-semibold text-[#24312B] truncate" title={displayName}>
+            <p className="text-[13px] font-semibold text-[#24312B] truncate" title={displayName}>
               {displayName}
             </p>
-            <p className="text-[11px] text-[#69766F] truncate">
+            <p className="text-[11.5px] text-[#69766F] truncate">
               {displayRoleLabel}
             </p>
           </div>

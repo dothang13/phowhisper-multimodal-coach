@@ -215,19 +215,38 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
   };
 
   return (
-    <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
+    <div
+      className="flex h-screen overflow-hidden font-[Inter,sans-serif] text-[#172b25]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 80% 0%, #e7f7ee 0%, #f5faf7 38%, #f4faf6 75%)",
+      }}
+    >
       <Sidebar userRole={userRole} activeItem="analyzing" onNav={onNav} />
 
       {/* ── MAIN CONTENT ──────────────────────────────────── */}
-      <main className="flex-1 flex flex-col p-5 sm:p-7 overflow-y-auto">
+      <main className="flex-1 flex flex-col p-5 sm:p-7 overflow-y-auto relative">
+        {/* Soft decorative top-right pastel wave & sparkles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 w-[480px] h-[160px] overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 480 160" className="w-full h-full" preserveAspectRatio="none">
+            <path d="M110,0 C190,65 320,30 480,100 L480,0 Z" fill="#dff3e8" opacity="0.7" />
+            <path d="M230,0 C295,55 390,40 480,75 L480,0 Z" fill="#d3efe0" opacity="0.55" />
+          </svg>
+          <span className="absolute top-6 right-[290px] text-[#7bc9a5] text-[16px] opacity-65">✦</span>
+          <span className="absolute top-12 right-[265px] text-[#7bc9a5] text-[11px] opacity-55">✦</span>
+        </div>
+
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-[#DCE5DF] pb-4 mb-6">
+        <div className="relative z-10 flex items-center justify-between border-b border-[#dcefe4] pb-4 mb-6">
           <div>
-            <h1 className="text-[18px] font-bold text-[#24312B] tracking-tight">
+            <h1 className="text-[22px] font-bold text-[#172b25] tracking-tight">
               {isCompleted ? "Phân tích hoàn tất!" : "Tiến trình phân tích AI đa phương thức"}
             </h1>
-            <p className="text-[12.5px] text-[#69766F] mt-0.5">
-              {presentationId ? `Mã phiên thuyết trình: #${presentationId}` : "Chế độ kiểm thử trực tiếp"}
+            <p className="text-[13px] text-[#75817b] mt-0.5">
+              {presentationId ? `Mã phiên thuyết trình: #${presentationId}` : "Đang khởi tạo phiên phân tích"}
             </p>
           </div>
 
@@ -241,8 +260,8 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
         {/* 2-Column Responsive Layout */}
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-6xl w-full mx-auto items-start">
           {/* CỘT TRÁI: Khung Video AI Scanning Viewport (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col space-y-3.5">
-            <Card className="p-0 overflow-hidden border border-[#DCE5DF] bg-[#1A231F] shadow-sm relative group">
+          <div className="lg:col-span-7 flex flex-col space-y-4">
+            <Card className="p-0 overflow-hidden rounded-[19px] border border-[#e5eee9] bg-[#172b25] relative group">
               <div className="relative w-full aspect-video min-h-[260px] max-h-[480px] overflow-hidden bg-black">
                 {videoStreamUrl ? (
                   <video
@@ -255,20 +274,15 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
                     className="w-full h-full object-contain bg-black"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#1A231F] text-white/70 relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1758876020207-67890de8aa73?w=900&h=506&fit=crop&auto=format"
-                      alt="Analyzing presentation preview"
-                      className="w-full h-full object-cover opacity-60 absolute inset-0"
-                    />
-                    <div className="relative z-10 flex flex-col items-center gap-2">
-                      <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                          <polygon points="5 3 19 12 5 21 5 3" />
-                        </svg>
-                      </div>
-                      <span className="text-xs text-white/80 font-medium">Video đang được AI trích xuất</span>
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#172b25] text-white/80 relative">
+                    <div className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center mb-2">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                      </svg>
                     </div>
+                    <span className="text-[13px] text-white/85 font-medium">
+                      Video đang được AI trích xuất dữ liệu
+                    </span>
                   </div>
                 )}
 
@@ -298,15 +312,19 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
             </Card>
 
             {/* Coaching Tip Box */}
-            <Card className="p-4 flex items-start gap-3 bg-white border border-[#DCE5DF]">
-              <div className="w-8 h-8 rounded-lg bg-[#E8F1EB] text-[#276749] flex items-center justify-center flex-shrink-0 text-sm font-semibold">
-                💡
+            <Card className="p-4 rounded-[19px] flex items-start gap-3.5 bg-white border border-[#e5eee9]">
+              <div className="w-10 h-10 rounded-full bg-[#e0f5e9] text-[#21865d] flex items-center justify-center flex-shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                </svg>
               </div>
               <div className="space-y-0.5 min-w-0">
-                <p className="text-[11px] font-semibold text-[#69766F] uppercase tracking-wider">
+                <p className="text-[11.5px] font-semibold text-[#68766f] uppercase tracking-wider">
                   Mẹo luyện tập hữu ích
                 </p>
-                <p className="text-[12.5px] text-[#24312B] leading-relaxed">
+                <p className="text-[13px] text-[#172b25] leading-relaxed">
                   {TIPS[tipIdx]}
                 </p>
               </div>
@@ -316,14 +334,14 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
           {/* CỘT PHẢI: Tiến độ Circular Progress & 7 Bước AI (5 cols) */}
           <div className="lg:col-span-5 flex flex-col space-y-4">
             {/* Progress Card */}
-            <Card className="p-5 flex flex-col items-center text-center space-y-3.5 border border-[#DCE5DF]">
+            <Card className="p-5 rounded-[19px] flex flex-col items-center text-center space-y-3.5 border border-[#e5eee9] bg-white">
               <CircularProgress pct={progress} />
 
               <div className="space-y-1">
-                <h2 className="text-[16px] font-bold text-[#24312B] tracking-tight">
+                <h2 className="text-[17px] font-bold text-[#172b25] tracking-tight">
                   {isCompleted ? "Phân tích hoàn tất 100%!" : "Đang tổng hợp dữ liệu"}
                 </h2>
-                <p className="text-[12px] text-[#69766F] leading-relaxed">
+                <p className="text-[12.5px] text-[#75817b] leading-relaxed">
                   {isCompleted
                     ? "Báo cáo chi tiết biểu đồ Radar và lỗi Seekbar đã sẵn sàng."
                     : "Hệ thống đang kết hợp Thị giác (MediaPipe) và Âm học (FFT/WPM)."}
@@ -359,9 +377,9 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
             </Card>
 
             {/* Analysis Workflow Steps Card */}
-            <Card className="divide-y divide-[#DCE5DF] overflow-hidden p-0 border border-[#DCE5DF]">
-              <div className="px-4 py-2.5 bg-[#F5F7F6] border-b border-[#DCE5DF]">
-                <p className="text-[11.5px] font-bold text-[#69766F] uppercase tracking-wider">
+            <Card className="divide-y divide-[#e5eee9] overflow-hidden p-0 rounded-[19px] border border-[#e5eee9] bg-white">
+              <div className="px-4 py-3 bg-[#f5faf7] border-b border-[#e5eee9]">
+                <p className="text-[12px] font-bold text-[#68766f] uppercase tracking-wider">
                   Quy trình phân tích 4 tầng AI
                 </p>
               </div>
@@ -374,8 +392,8 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
                 return (
                   <div
                     key={i}
-                    className={`flex items-center gap-3 px-4 py-2.5 text-[12px] transition-colors ${
-                      isActive ? "bg-[#E8F1EB]/50" : "bg-white"
+                    className={`flex items-center gap-3 px-4 py-2.5 text-[12.5px] transition-colors ${
+                      isActive ? "bg-[#e9f4ed]/70" : "bg-white"
                     }`}
                   >
                     <StepIcon done={isDone} active={isActive} />

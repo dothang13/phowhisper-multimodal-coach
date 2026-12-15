@@ -180,76 +180,229 @@ export default function HistoryPage({
       ? sessions
       : sessions.filter((s) => s.context === activeFilter);
 
+  const completedSessions = sessions.filter(
+    (s) => s.status !== "FAILED" && s.status !== "PENDING" && s.status !== "PROCESSING"
+  );
+  const scoredSessions = completedSessions.filter((s) => typeof s.score === "number" && s.score > 0);
+  const avgHistoryScore =
+    scoredSessions.length > 0
+      ? Math.round(scoredSessions.reduce((acc, s) => acc + s.score, 0) / scoredSessions.length)
+      : 0;
+  const bestHistoryScore =
+    scoredSessions.length > 0
+      ? Math.max(...scoredSessions.map((s) => s.score))
+      : 0;
+
+  const historyKpis = [
+    {
+      label: "Tổng số phiên",
+      value: String(sessions.length),
+      sub: "Đã lưu trong lịch sử",
+      tone: "mint" as const,
+      deco: "wave" as const,
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+        </svg>
+      ),
+    },
+    {
+      label: "Đã hoàn tất",
+      value: String(completedSessions.length),
+      sub: "Sẵn sàng xem báo cáo",
+      tone: "mint" as const,
+      deco: "clock" as const,
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </svg>
+      ),
+    },
+    {
+      label: "Điểm trung bình",
+      value: `${avgHistoryScore}/100`,
+      sub: "Trên các phiên đã chấm",
+      tone: "amber" as const,
+      deco: "bars" as const,
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      ),
+    },
+    {
+      label: "Điểm cao nhất",
+      value: `${bestHistoryScore}/100`,
+      sub: "Thành tích nổi bật",
+      tone: "mint" as const,
+      deco: "arrow" as const,
+      highlight: true,
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 17l6-6 4 4 8-8" />
+          <path d="M14 7h7v7" />
+        </svg>
+      ),
+    },
+  ];
+
   return (
-    <div className="flex h-screen bg-[#F5F7F6] overflow-hidden font-[Inter,sans-serif] text-[#24312B]">
+    <div
+      className="flex h-screen overflow-hidden font-[Inter,sans-serif] text-[#172b25]"
+      style={{
+        background:
+          "radial-gradient(ellipse at 80% 0%, #e7f7ee 0%, #f5faf7 38%, #f4faf6 75%)",
+      }}
+    >
       <Sidebar userRole={userRole} activeItem="history" onNav={onNav} />
 
       {/* ── MAIN CONTENT ──────────────────────────────────── */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Header */}
-        <header className="bg-white border-b border-[#DCE5DF] px-6 sm:px-8 py-5 flex-shrink-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto relative">
+        {/* Soft decorative top-right pastel wave & sparkles */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 w-[480px] h-[160px] overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 480 160" className="w-full h-full" preserveAspectRatio="none">
+            <path d="M110,0 C190,65 320,30 480,100 L480,0 Z" fill="#dff3e8" opacity="0.7" />
+            <path d="M230,0 C295,55 390,40 480,75 L480,0 Z" fill="#d3efe0" opacity="0.55" />
+          </svg>
+          <span className="absolute top-6 right-[290px] text-[#7bc9a5] text-[16px] opacity-65">✦</span>
+          <span className="absolute top-12 right-[265px] text-[#7bc9a5] text-[11px] opacity-55">✦</span>
+        </div>
+
+        <div className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pt-5 pb-6 space-y-5 flex-1">
+          {/* Header */}
+          <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-[18px] font-bold text-[#24312B] tracking-tight leading-tight">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-[24px] sm:text-[26px] font-bold text-[#172b25] tracking-tight leading-tight">
                   Lịch sử luyện tập
                 </h1>
-                <Badge variant="neutral">Tổng số: {sessions.length} phiên</Badge>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#edf7f1] border border-[#d7e9de] text-[#286b50] text-[12px] font-semibold">
+                  Tổng số: {sessions.length} phiên
+                </span>
               </div>
+              <p className="text-[13.5px] text-[#75817b] mt-0.5">
+                Xem lại toàn bộ bài thuyết trình đã phân tích và mở báo cáo chi tiết
+              </p>
             </div>
+
             <Button
               variant="primary"
               size="sm"
               onClick={() => onNav("upload")}
+              className="rounded-xl px-4 py-2.5 bg-[#176b4b] hover:bg-[#14583e] border-[#176b4b] text-[13px] font-semibold self-start sm:self-auto"
               leftIcon={<span className="text-base font-bold leading-none">+</span>}
             >
               Phiên mới
             </Button>
-          </div>
-        </header>
+          </header>
 
-        {/* Content Body */}
-        <div className="p-6 sm:p-8 space-y-6">
-          {/* ── Session List & Filters ─────────────────── */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <h2 className="text-[14px] font-semibold text-[#24312B]">
-                Danh sách các phiên luyện tập
-              </h2>
-              <span className="text-[12px] text-[#69766F]">
+          {/* 4 Compact Pastel KPI Summary Cards (Real Data) */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {historyKpis.map(({ label, value, sub, tone, deco, highlight, icon }) => (
+              <div
+                key={label}
+                className="relative overflow-hidden bg-white border border-[#e5eee9] rounded-[17px] p-4 flex items-center gap-3.5 transition-colors hover:border-[#21865d]/50"
+              >
+                <div
+                  className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 z-10 ${
+                    tone === "amber"
+                      ? "bg-[#fff4df] text-[#e5a126]"
+                      : "bg-[#e0f5e9] text-[#21865d]"
+                  }`}
+                >
+                  {icon}
+                </div>
+
+                <div className="min-w-0 flex-1 z-10 space-y-0.5">
+                  <p className="text-[12.5px] font-medium text-[#68766f]">{label}</p>
+                  <p
+                    className={`text-[21px] sm:text-[22px] font-bold tracking-tight leading-tight ${
+                      highlight ? "text-[#176b4b]" : "text-[#172b25]"
+                    }`}
+                  >
+                    {value}
+                  </p>
+                  <p className="text-[11.5px] font-medium text-[#20865b]">{sub}</p>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-0 bottom-0 overflow-hidden"
+                >
+                  {deco === "wave" && (
+                    <svg width="88" height="50" viewBox="0 0 96 56" fill="none">
+                      <path d="M10 56C25 22 65 12 96 28V56H10Z" fill="#ebf8f1" />
+                    </svg>
+                  )}
+                  {deco === "bars" && (
+                    <svg width="70" height="48" viewBox="0 0 78 54" fill="none" className="mr-2.5">
+                      <rect x="8" y="30" width="12" height="24" rx="3" fill="#eef8f2" />
+                      <rect x="26" y="18" width="12" height="36" rx="3" fill="#e5f4ec" />
+                      <rect x="44" y="6" width="12" height="48" rx="3" fill="#dcf1e6" />
+                    </svg>
+                  )}
+                  {deco === "clock" && (
+                    <svg width="68" height="64" viewBox="0 0 76 72" fill="none" className="-mr-2 -mb-3">
+                      <circle cx="44" cy="42" r="28" fill="#edf9f2" stroke="#d5eee0" strokeWidth="4" />
+                      <path d="M44 26v16l10 6" stroke="#c8e8d6" strokeWidth="4" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  {deco === "arrow" && (
+                    <svg width="94" height="62" viewBox="0 0 104 70" fill="none">
+                      <path d="M12 70C32 32 68 20 104 34V70H12Z" fill="#ebf8f1" />
+                      <path d="M30 56C52 44 68 32 88 18" stroke="#cbead8" strokeWidth="4.5" strokeLinecap="round" />
+                      <path d="M76 16l13 1-3 13" stroke="#cbead8" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {/* ── Session List & Filters Panel ─────────────────── */}
+          <section className="bg-white border border-[#e5eee9] rounded-[19px] p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e5eee9]">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {filters.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setActiveFilter(f)}
+                    className={`text-[12.5px] font-medium px-3.5 py-1.5 rounded-full border transition-all ${
+                      activeFilter === f
+                        ? "bg-[#176b4b] text-white border-[#176b4b] font-semibold"
+                        : "bg-[#f5faf7] text-[#68766f] border-[#dcefe4] hover:bg-[#edf7f1] hover:text-[#176b4b]"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <span className="text-[12.5px] text-[#75817b] font-medium">
                 Đang hiển thị {filtered.length}/{sessions.length} phiên
               </span>
             </div>
 
-            {/* Filter Pills */}
-            <div className="flex gap-2 flex-wrap">
-              {filters.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setActiveFilter(f)}
-                  className={`text-[12px] font-medium px-3 py-1.5 rounded-lg border transition-all ${
-                    activeFilter === f
-                      ? "bg-[#276749] text-white border-[#276749]"
-                      : "bg-white text-[#69766F] border-[#DCE5DF] hover:bg-[#F5F7F6] hover:text-[#24312B]"
-                  }`}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-
             {/* Empty State if no sessions match filter */}
             {filtered.length === 0 ? (
-              <Card className="p-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#E8F1EB] text-[#276749] flex items-center justify-center mx-auto text-xl">
+              <Card className="p-8 rounded-[19px] bg-white border-[#e5eee9] text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-[#e0f5e9] text-[#176b4b] flex items-center justify-center mx-auto text-xl">
                   📁
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[14px] font-semibold text-[#24312B]">
+                  <p className="text-[14.5px] font-semibold text-[#172b25]">
                     Chưa có phiên luyện tập nào trong mục này
                   </p>
-                  <p className="text-[12px] text-[#69766F] max-w-sm mx-auto">
+                  <p className="text-[12.5px] text-[#75817b] max-w-sm mx-auto">
                     Bạn có thể bắt đầu phiên luyện tập mới ngay bây giờ để nhận phân tích chi tiết từ AI Coach.
                   </p>
                 </div>
@@ -257,40 +410,42 @@ export default function HistoryPage({
                   variant="primary"
                   size="sm"
                   onClick={() => onNav("upload")}
-                  className="mt-2"
+                  className="mt-2 rounded-xl bg-[#176b4b] hover:bg-[#14583e]"
                 >
                   Bắt đầu phiên luyện tập
                 </Button>
               </Card>
             ) : (
               /* Session Rows */
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {filtered.map((s) => {
                   const expanded = expandedId === s.id;
                   return (
-                    <Card
+                    <div
                       key={s.id}
-                      className="overflow-hidden transition-all p-0"
+                      className="overflow-hidden rounded-[16px] bg-white border border-[#e6efe9] hover:border-[#21865d]/45 transition-all"
                     >
                       {/* Main Row */}
                       <div
-                        className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 cursor-pointer hover:bg-[#F5F7F6]/50 transition-colors"
+                        className="flex items-center gap-4 px-5 py-3.5 cursor-pointer hover:bg-[#f6fbf8] transition-colors"
                         onClick={() => setExpandedId(expanded ? null : s.id)}
                       >
                         {/* Score Badge */}
-                        <div className="w-10 h-10 rounded-xl bg-[#E8F1EB] border border-[#D4E5D9] flex flex-col items-center justify-center flex-shrink-0">
-                          <span className="text-[14px] font-bold text-[#276749] leading-none">
+                        <div className="w-12 h-12 rounded-full bg-[#dff3e8] flex items-center justify-center flex-shrink-0">
+                          <span className="text-[17px] font-bold text-[#176b4b] leading-none tabular-nums">
                             {s.score}
                           </span>
                         </div>
 
-                        {/* Title + Context */}
+                        {/* Title + Context + Metadata */}
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="text-[13.5px] font-semibold text-[#24312B] truncate">
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <p className="text-[15.5px] font-semibold text-[#172b25] truncate leading-snug">
                               {s.title}
                             </p>
-                            <Badge variant="neutral">{s.context}</Badge>
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#e3f4eb] text-[#1f7a53] text-[12px] font-semibold leading-tight">
+                              {s.context}
+                            </span>
                             {(s.status === "PENDING" || s.status === "PROCESSING") && (
                               <Badge variant="primary" withDot>Đang phân tích</Badge>
                             )}
@@ -298,15 +453,44 @@ export default function HistoryPage({
                               <Badge variant="danger">Thất bại</Badge>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 text-[11.5px] text-[#69766F] mt-1 flex-wrap">
-                            <span>{s.date}</span>
-                            <span>·</span>
-                            <span className="font-mono">{s.duration}</span>
+                          <div className="flex items-center gap-2 text-[13px] text-[#68766f] mt-1 flex-wrap">
+                            <span className="inline-flex items-center gap-1.5">
+                              <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                className="text-[#7b8982] flex-shrink-0"
+                              >
+                                <rect
+                                  x="2"
+                                  y="3"
+                                  width="12"
+                                  height="11"
+                                  rx="2"
+                                  stroke="currentColor"
+                                  strokeWidth="1.4"
+                                />
+                                <path
+                                  d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4"
+                                  stroke="currentColor"
+                                  strokeWidth="1.4"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                              <span>{s.date}</span>
+                            </span>
+                            <span className="text-[#9aa7a0]">•</span>
+                            <span className="tabular-nums">{s.duration}</span>
                             {s.trend !== null && s.trend !== 0 && (
                               <>
-                                <span>·</span>
-                                <span className="text-[#276749] font-medium">
-                                  {s.trend > 0 ? `+${s.trend}` : s.trend} điểm so với trước
+                                <span className="text-[#9aa7a0]">•</span>
+                                <span
+                                  className={`font-semibold ${
+                                    s.trend > 0 ? "text-[#1f7a53]" : "text-[#c05621]"
+                                  }`}
+                                >
+                                  {s.trend > 0 ? `↑ +${s.trend}` : `↓ ${s.trend}`} điểm so với trước
                                 </span>
                               </>
                             )}
@@ -319,6 +503,7 @@ export default function HistoryPage({
                             <Button
                               variant="primary"
                               size="sm"
+                              className="h-9 px-3.5 rounded-xl text-[13px] font-semibold"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 navigate(`/analyzing?id=${s.id}`);
@@ -330,6 +515,7 @@ export default function HistoryPage({
                             <Button
                               variant="secondary"
                               size="sm"
+                              className="h-9 px-3.5 rounded-xl text-[13px] font-semibold"
                               disabled={retryingId === s.id}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -339,32 +525,72 @@ export default function HistoryPage({
                               {retryingId === s.id ? "Đang gửi..." : "Thử lại"}
                             </Button>
                           ) : (
-                            <Button
-                              variant="secondary"
-                              size="sm"
+                            <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onViewReport(s.id);
                               }}
+                              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-white border border-[#dce6e0] hover:border-[#176b4b]/40 hover:bg-[#f4faf6] text-[#172b25] text-[13px] font-semibold transition-colors"
                             >
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                className="text-[#54645c]"
+                              >
+                                <path
+                                  d="M4.5 2h5.2L13 5.3V13a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 13V3.5A1.5 1.5 0 0 1 4.5 2z"
+                                  stroke="currentColor"
+                                  strokeWidth="1.4"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="M5.5 8.5h5M5.5 11h3.5"
+                                  stroke="currentColor"
+                                  strokeWidth="1.4"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
                               Xem chi tiết
-                            </Button>
+                            </button>
                           )}
-                          <Button
-                            variant="danger"
-                            size="sm"
+                          <button
+                            type="button"
+                            title="Xóa phiên luyện tập"
+                            aria-label="Xóa phiên luyện tập"
                             disabled={deletingId === s.id}
                             onClick={(e) => {
                               e.stopPropagation();
                               setConfirmDeleteItem(s);
                             }}
+                            className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-[#e5ece7] bg-white text-[#75817b] hover:text-[#c53030] hover:bg-[#fff5f5] hover:border-[#fed7d7] transition-colors disabled:opacity-50"
                           >
-                            {deletingId === s.id ? "..." : "Xóa"}
-                          </Button>
+                            {deletingId === s.id ? (
+                              <span className="text-[11px] font-semibold">...</span>
+                            ) : (
+                              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                                <path
+                                  d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                                <path
+                                  d="M10 11v6M14 11v6"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            )}
+                          </button>
                           <button
                             type="button"
                             aria-label="Mở rộng chi tiết phiên"
-                            className="p-1 rounded-md text-[#69766F] hover:text-[#24312B]"
+                            className="h-8 w-7 inline-flex items-center justify-center rounded-lg text-[#75817b] hover:text-[#172b25]"
                           >
                             <svg
                               width="14"
@@ -389,7 +615,7 @@ export default function HistoryPage({
 
                       {/* Expanded Detail Panel */}
                       {expanded && (
-                        <div className="border-t border-[#DCE5DF] px-4 sm:px-5 py-4 bg-[#F5F7F6]/40 space-y-3">
+                        <div className="border-t border-[#e5eee9] px-4 sm:px-5 py-4 bg-[#f5faf7] space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             {[
                               {
@@ -477,12 +703,25 @@ export default function HistoryPage({
                           </div>
                         </div>
                       )}
-                    </Card>
+                    </div>
                   );
                 })}
               </div>
             )}
-          </div>
+          </section>
+        </div>
+
+        {/* Soft bottom rolling pastel hills */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none mt-auto w-full h-14 overflow-hidden opacity-70"
+        >
+          <svg viewBox="0 0 1440 56" className="w-full h-full" preserveAspectRatio="none">
+            <path
+              d="M0,40 C260,10 520,50 820,26 C1080,6 1280,40 1440,20 L1440,56 L0,56 Z"
+              fill="#e4f5eb"
+            />
+          </svg>
         </div>
       </main>
 
