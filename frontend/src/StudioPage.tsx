@@ -199,6 +199,14 @@ export default function StudioPage({ onNav, onAnalyze, userRole }: StudioPagePro
     };
   }, []);
 
+  // Gắn stream vào thẻ <video> sau khi React đã render thẻ <video> (hasCamera = true)
+  useEffect(() => {
+    if (hasCamera && videoPreviewRef.current && mediaStreamRef.current) {
+      videoPreviewRef.current.srcObject = mediaStreamRef.current;
+      videoPreviewRef.current.play().catch(() => {});
+    }
+  }, [hasCamera]);
+
   // Bắt đầu / Dừng ghi hình bằng MediaRecorder
   const toggleRecording = () => {
     if (!recording) {
