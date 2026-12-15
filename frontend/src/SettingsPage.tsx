@@ -50,25 +50,28 @@ function FormInput({
 
 /* ── Password Input with Toggle ──────────────────────────── */
 function PasswordInput({
-  placeholder,
+  value,
   onChange,
+  hasError,
 }: {
-  placeholder: string;
-  onChange?: (v: string) => void;
+  value: string;
+  onChange: (v: string) => void;
+  hasError?: boolean;
 }) {
-  const [value, setValue] = useState("");
   const [show, setShow] = useState(false);
   return (
-    <div className="flex items-center h-10 bg-[#F5F7F6] rounded-lg border border-[#DCE5DF] focus-within:border-[#276749] focus-within:ring-1 focus-within:ring-[#276749] focus-within:bg-white transition-all overflow-hidden">
+    <div
+      className={`flex items-center h-10 bg-[#F5F7F6] rounded-lg border transition-all overflow-hidden focus-within:bg-white ${
+        hasError
+          ? "border-[#DC2626] focus-within:border-[#DC2626] focus-within:ring-1 focus-within:ring-[#DC2626]"
+          : "border-[#DCE5DF] focus-within:border-[#276749] focus-within:ring-1 focus-within:ring-[#276749]"
+      }`}
+    >
       <input
         type={show ? "text" : "password"}
         value={value}
-        placeholder={placeholder}
-        onChange={(e) => {
-          setValue(e.target.value);
-          onChange?.(e.target.value);
-        }}
-        className="flex-1 bg-transparent text-[#24312B] text-[13px] font-medium px-3.5 outline-none placeholder:text-[#69766F]/60"
+        onChange={(e) => onChange(e.target.value)}
+        className="flex-1 bg-transparent text-[#24312B] text-[13px] font-medium px-3.5 outline-none"
       />
       <button
         type="button"
@@ -230,13 +233,44 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
   const [fullName, setFullName] = useState(() => currentUser?.name || "Đặng Quang Sơn");
   const [email, setEmail] = useState(() => currentUser?.email || "son.dang@student.edu.vn");
   const [wpm, setWpm] = useState("145");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [currentPasswordError, setCurrentPasswordError] = useState<string | null>(null);
+  const [newPasswordError, setNewPasswordError] = useState<string | null>(null);
+  const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; key: number } | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   function showToast(msg: string) {
     setToast({ msg, key: Date.now() });
     setTimeout(() => setToast(null), 3200);
+  }
+
+  function handleUpdatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    const nextCurrentErr = !currentPassword ? "Vui lòng nhập mật khẩu hiện tại." : null;
+    const nextNewErr = !newPassword
+      ? "Vui lòng nhập mật khẩu mới."
+      : newPassword.length < 8
+      ? "Mật khẩu mới phải có độ dài tối thiểu 8 ký tự."
+      : null;
+    const nextConfirmErr = !confirmPassword
+      ? "Vui lòng xác nhận mật khẩu mới."
+      : confirmPassword !== newPassword
+      ? "Mật khẩu xác nhận không khớp."
+      : null;
+
+    setCurrentPasswordError(nextCurrentErr);
+    setNewPasswordError(nextNewErr);
+    setConfirmPasswordError(nextConfirmErr);
+
+    if (nextCurrentErr || nextNewErr || nextConfirmErr) return;
+
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    showToast("Đã cập nhật mật khẩu thành công!");
   }
 
   return (
@@ -257,10 +291,7 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
         {/* Content Body */}
         <div className="p-6 sm:p-8 space-y-6 max-w-2xl w-full">
           {/* Section 1: Thông tin cá nhân */}
-          <SettingsSection
-            title="Thông tin cá nhân"
-            subtitle="Cập nhật ảnh đại diện và thông tin hồ sơ sinh viên của bạn"
-          >
+          <SettingsSection title="Thông tin cá nhân">
             <div className="space-y-5">
               <AvatarUpload avatarText={currentUser?.avatarText || "SV"} />
 
@@ -283,9 +314,6 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
                   type="number"
                   suffix="WPM"
                 />
-                <p className="text-[11px] text-[#69766F] mt-1.5">
-                  Khoảng tối ưu cho thuyết trình đề án: 130 – 160 WPM
-                </p>
               </div>
 
               <div className="flex justify-end pt-3 border-t border-[#DCE5DF]">
@@ -302,41 +330,66 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
           </SettingsSection>
 
           {/* Section 2: Bảo mật & Mật khẩu */}
-          <SettingsSection
-            title="Bảo mật &amp; Mật khẩu"
-            subtitle="Thay đổi mật khẩu đăng nhập để bảo vệ tài khoản"
-          >
-            <div className="space-y-4">
+          <SettingsSection title="Bảo mật &amp; Mật khẩu">
+            <form className="space-y-4" onSubmit={handleUpdatePassword} noValidate>
               <div>
                 <FieldLabel>Mật khẩu hiện tại</FieldLabel>
-                <PasswordInput placeholder="Nhập mật khẩu hiện tại" />
+                <PasswordInput
+                  value={currentPassword}
+                  hasError={Boolean(currentPasswordError)}
+                  onChange={(v) => {
+                    setCurrentPassword(v);
+                    if (currentPasswordError) setCurrentPasswordError(null);
+                  }}
+                />
+                {currentPasswordError && (
+                  <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
+                    {currentPasswordError}
+                  </p>
+                )}
               </div>
 
               <div>
                 <FieldLabel>Mật khẩu mới</FieldLabel>
                 <PasswordInput
-                  placeholder="Tối thiểu 8 ký tự"
-                  onChange={setNewPassword}
+                  value={newPassword}
+                  hasError={Boolean(newPasswordError)}
+                  onChange={(v) => {
+                    setNewPassword(v);
+                    if (newPasswordError) setNewPasswordError(null);
+                  }}
                 />
+                {newPasswordError && (
+                  <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
+                    {newPasswordError}
+                  </p>
+                )}
                 <PasswordStrength value={newPassword} />
               </div>
 
               <div>
                 <FieldLabel>Xác nhận mật khẩu mới</FieldLabel>
-                <PasswordInput placeholder="Nhập lại mật khẩu mới" />
+                <PasswordInput
+                  value={confirmPassword}
+                  hasError={Boolean(confirmPasswordError)}
+                  onChange={(v) => {
+                    setConfirmPassword(v);
+                    if (confirmPasswordError) setConfirmPasswordError(null);
+                  }}
+                />
+                {confirmPasswordError && (
+                  <p className="text-[12px] font-medium text-[#DC2626] mt-1.5">
+                    {confirmPasswordError}
+                  </p>
+                )}
               </div>
 
               <div className="flex justify-end pt-3 border-t border-[#DCE5DF]">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={() => showToast("Đã cập nhật mật khẩu thành công!")}
-                >
+                <Button type="submit" variant="primary" size="sm">
                   Cập nhật mật khẩu
                 </Button>
               </div>
-            </div>
+            </form>
           </SettingsSection>
 
           {/* Section 3: Vùng nguy hiểm */}

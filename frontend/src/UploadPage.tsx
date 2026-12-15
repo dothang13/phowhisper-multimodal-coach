@@ -214,10 +214,6 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
                   <option>Thuyết phục khách hàng (Pitching)</option>
                 </select>
               </div>
-
-              <p className="text-[11.5px] text-[#69766F] max-w-[190px] leading-relaxed hidden sm:block">
-                AI sẽ căn chỉnh bộ tiêu chí đánh giá phù hợp với bối cảnh này.
-              </p>
             </Card>
 
             {/* Hidden File Input */}
@@ -412,8 +408,21 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
                   key={i}
                   className="bg-white rounded-xl border border-[#DCE5DF] p-3.5 flex items-start gap-2.5 shadow-xs"
                 >
-                  <div className="w-5 h-5 rounded-md bg-[#E8F1EB] text-[#276749] flex items-center justify-center flex-shrink-0 text-[11px] font-bold mt-0.5">
-                    ✓
+                  <div className="w-6 h-6 rounded-lg bg-[#E8F1EB] text-[#276749] flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 18h6" />
+                      <path d="M10 22h4" />
+                      <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+                    </svg>
                   </div>
                   <p className="text-[12px] text-[#69766F] leading-relaxed">{tip}</p>
                 </div>

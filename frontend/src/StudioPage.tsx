@@ -478,9 +478,6 @@ export default function StudioPage({ onNav, onAnalyze, userRole }: StudioPagePro
                 <option>Thuyết trình lớp học</option>
                 <option>Thuyết phục khách hàng</option>
               </select>
-              <p className="text-[11px] text-[#69766F] pt-0.5">
-                AI sẽ căn chỉnh bộ tiêu chí đánh giá phù hợp với bối cảnh này.
-              </p>
             </Card>
 
             {/* Teleprompter Card */}

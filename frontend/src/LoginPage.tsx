@@ -48,37 +48,6 @@ interface LoginPageProps {
   onLoginSuccess?: (role: UserRole) => void;
 }
 
-const DEMO_PRESETS = [
-  {
-    label: "Student (Sơn)",
-    email: "son.dang@student.edu.vn",
-    pass: "Student@123",
-    roleBadge: "Sinh viên",
-    variant: "default",
-  },
-  {
-    label: "Student (Thắng)",
-    email: "thang.nguyen@student.edu.vn",
-    pass: "Student@123",
-    roleBadge: "Sinh viên",
-    variant: "default",
-  },
-  {
-    label: "Admin",
-    email: "admin@system.edu.vn",
-    pass: "Admin@123",
-    roleBadge: "Quản trị",
-    variant: "admin",
-  },
-  {
-    label: "Tài khoản khóa",
-    email: "nhan.vo@student.edu.vn",
-    pass: "Student@123",
-    roleBadge: "Bị khóa",
-    variant: "banned",
-  },
-];
-
 export default function LoginPage({
   onBack,
   onSignUp,
@@ -86,18 +55,42 @@ export default function LoginPage({
 }: LoginPageProps) {
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("son.dang@student.edu.vn");
-  const [password, setPassword] = useState("Student@123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validateEmail = (value: string): string | null => {
+    const trimmed = value.trim();
+    if (!trimmed) return "Vui lòng nhập địa chỉ email.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      return "Địa chỉ email không đúng định dạng.";
+    }
+    return null;
+  };
+
+  const validatePassword = (value: string): string | null => {
+    if (!value) return "Vui lòng nhập mật khẩu.";
+    return null;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    const nextEmailError = validateEmail(email);
+    const nextPasswordError = validatePassword(password);
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+
+    if (nextEmailError || nextPasswordError) return;
+
     setIsSubmitting(true);
 
     try {
-      const result = await login(email, password);
+      const result = await login(email.trim(), password);
       setIsSubmitting(false);
 
       if (result.success && result.user) {
@@ -114,12 +107,6 @@ export default function LoginPage({
       setPassword("");
       setErrorMessage("Đã xảy ra lỗi không xác định. Vui lòng thử lại sau.");
     }
-  };
-
-  const fillPreset = (presetEmail: string, presetPass: string) => {
-    setEmail(presetEmail);
-    setPassword(presetPass);
-    setErrorMessage(null);
   };
 
   return (
@@ -193,33 +180,6 @@ export default function LoginPage({
             </p>
           </div>
 
-          {/* Demo account quick fill */}
-          <div className="p-3.5 rounded-xl bg-white border border-[#DCE5DF] space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#69766F] uppercase tracking-wider">
-                Điền nhanh tài khoản Demo
-              </span>
-              <span className="text-[10.5px] text-[#69766F]">Nhấn để điền mẫu</span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {DEMO_PRESETS.map((p) => (
-                <button
-                  key={p.email}
-                  type="button"
-                  onClick={() => fillPreset(p.email, p.pass)}
-                  className={`text-left px-2.5 py-1.5 rounded-lg border text-[12px] font-medium transition-all ${
-                    email.toLowerCase() === p.email.toLowerCase()
-                      ? "border-[#276749] bg-[#E8F1EB] text-[#276749] font-semibold"
-                      : "border-[#DCE5DF] bg-[#F5F7F6] text-[#24312B] hover:border-[#69766F]"
-                  }`}
-                >
-                  <div className="truncate">{p.label}</div>
-                  <div className="text-[10px] text-[#69766F] truncate">{p.email}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* Error Alert */}
           {errorMessage && (
             <div
@@ -242,7 +202,7 @@ export default function LoginPage({
           )}
 
           {/* Form */}
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
             {/* Email Field with Visible Label */}
             <div className="space-y-1.5">
               <label
@@ -258,28 +218,30 @@ export default function LoginPage({
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
+                    if (emailError) setEmailError(null);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  required
-                  placeholder="name@student.edu.vn"
-                  className="w-full h-11 px-3.5 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border border-[#DCE5DF] outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-all"
+                  onBlur={() => setEmailError(validateEmail(email))}
+                  className={`w-full h-11 px-3.5 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border outline-none transition-all ${
+                    emailError
+                      ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]"
+                      : "border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749]"
+                  }`}
                 />
               </div>
+              {emailError && (
+                <p className="text-[12px] font-medium text-[#DC2626]">{emailError}</p>
+              )}
             </div>
 
             {/* Password Field with Visible Label */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  className="block text-[12px] font-semibold text-[#24312B]"
-                  htmlFor="password"
-                >
-                  Mật khẩu
-                </label>
-                <span className="text-[12px] text-[#69766F] select-none">
-                  Demo Auth
-                </span>
-              </div>
+              <label
+                className="block text-[12px] font-semibold text-[#24312B]"
+                htmlFor="password"
+              >
+                Mật khẩu
+              </label>
               <div className="relative flex items-center">
                 <input
                   id="password"
@@ -287,10 +249,15 @@ export default function LoginPage({
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
+                    if (passwordError) setPasswordError(null);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  required
-                  className="w-full h-11 px-3.5 pr-11 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border border-[#DCE5DF] outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-all"
+                  onBlur={() => setPasswordError(validatePassword(password))}
+                  className={`w-full h-11 px-3.5 pr-11 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border outline-none transition-all ${
+                    passwordError
+                      ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]"
+                      : "border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749]"
+                  }`}
                 />
                 <button
                   type="button"
@@ -301,6 +268,9 @@ export default function LoginPage({
                   {showPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
                 </button>
               </div>
+              {passwordError && (
+                <p className="text-[12px] font-medium text-[#DC2626]">{passwordError}</p>
+              )}
             </div>
 
             {/* Single Login Submit Button */}

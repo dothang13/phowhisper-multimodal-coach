@@ -290,9 +290,6 @@ export default function AdminDashboardPage({ onNav }: AdminDashboardPageProps) {
                 <h2 className="text-[14px] font-semibold text-[#24312B]">
                   Tần suất phiên luyện tập theo thời gian
                 </h2>
-                <p className="text-[12px] text-[#69766F] mt-0.5">
-                  Số lượng bài nói được sinh viên gửi phân tích qua từng ngày
-                </p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -338,9 +335,6 @@ export default function AdminDashboardPage({ onNav }: AdminDashboardPageProps) {
                   <h2 className="text-[14px] font-semibold text-[#24312B]">
                     Phân bố theo ngữ cảnh bài nói
                   </h2>
-                  <p className="text-[12px] text-[#69766F] mt-0.5">
-                    Tỷ lệ các chủ đề luyện tập được chọn nhiều nhất
-                  </p>
                 </div>
                 <Badge variant="neutral">Toàn thời gian</Badge>
               </div>
@@ -375,9 +369,6 @@ export default function AdminDashboardPage({ onNav }: AdminDashboardPageProps) {
                     <h2 className="text-[14px] font-semibold text-[#24312B]">
                       Tình trạng dịch vụ nền tảng
                     </h2>
-                    <p className="text-[12px] text-[#69766F] mt-0.5">
-                      Giám sát tổng quan các cụm xử lý AI và máy chủ API
-                    </p>
                   </div>
                   <Badge variant="success" withDot>
                     Ổn định (Demo)
@@ -432,9 +423,6 @@ export default function AdminDashboardPage({ onNav }: AdminDashboardPageProps) {
                 <h2 className="text-[14px] font-semibold text-[#24312B]">
                   Hoạt động luyện tập gần đây
                 </h2>
-                <p className="text-[12px] text-[#69766F] mt-0.5">
-                  Các phiên phân tích vừa được hoàn tất trên toàn hệ thống
-                </p>
               </div>
               <Button
                 variant="ghost"

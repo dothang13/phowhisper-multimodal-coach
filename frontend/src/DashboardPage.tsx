@@ -330,11 +330,22 @@ export default function DashboardPage({
                 <h2 className="text-[14px] font-semibold text-[#24312B]">
                   Xu hướng điểm số theo tuần
                 </h2>
-                <p className="text-[12px] text-[#69766F] mt-0.5">
-                  Đánh giá tiến bộ tổng hợp qua từng đợt luyện tập thuyết trình
-                </p>
               </div>
-              <Badge variant="success">+27 điểm trong 4 tuần</Badge>
+              <Badge
+                variant={
+                  improvement > 0
+                    ? "success"
+                    : improvement < 0
+                    ? "warning"
+                    : "neutral"
+                }
+              >
+                {improvement > 0
+                  ? `+${improvement} điểm trong ${weeklyTrends.length || 4} tuần`
+                  : improvement < 0
+                  ? `${improvement} điểm trong ${weeklyTrends.length || 4} tuần`
+                  : `Ổn định (${weeklyTrends.length || 4} tuần)`}
+              </Badge>
             </div>
 
             <LineChart data={weeklyTrends} hoverIdx={hoverIdx} setHoverIdx={setHoverIdx} />
@@ -371,9 +382,6 @@ export default function DashboardPage({
                 <h2 className="text-[14px] font-semibold text-[#24312B]">
                   Phiên luyện tập gần đây
                 </h2>
-                <p className="text-[12px] text-[#69766F] mt-0.5">
-                  Các bài thuyết trình mới nhất cần rà soát hoặc theo dõi tiến trình
-                </p>
               </div>
               <Button
                 variant="ghost"

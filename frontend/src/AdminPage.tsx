@@ -281,9 +281,6 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
               <h1 className="text-[17px] font-bold text-[#24312B] tracking-tight leading-tight">
                 Cấu hình hệ thống
               </h1>
-              <p className="text-[12px] text-[#69766F]">
-                AI Presentation Coach · Bảng cấu hình giới hạn tốc độ và giám sát tài nguyên máy chủ
-              </p>
             </div>
             <Badge variant="success" withDot>
               Hệ thống ổn định
@@ -303,7 +300,7 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
           {/* ── TOP ROW: Health Cards ─────────────── */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Card 1: Worker Queue */}
-            <Card className="lg:col-span-2 p-5 sm:p-6 space-y-5">
+            <Card className="lg:col-span-2 p-5 sm:p-6 flex flex-col justify-between gap-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#E8F1EB] border border-[#D4E5D9] flex items-center justify-center text-[#276749]">
@@ -391,7 +388,7 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
             </Card>
 
             {/* Card 2: Server Utilization */}
-            <Card className="p-5 sm:p-6 space-y-4">
+            <Card className="p-5 sm:p-6 flex flex-col justify-between gap-3.5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#F5F7F6] border border-[#DCE5DF] flex items-center justify-center text-[#69766F]">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -424,14 +421,14 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
               </div>
 
               {/* Utilization Bars */}
-              <div className="space-y-3 pt-1">
+              <div className="space-y-2.5">
                 <UtilBar label="Lưu trữ" pct={65} />
                 <UtilBar label="Bộ nhớ (RAM)" pct={40} />
                 <UtilBar label="Tải CPU" pct={28} />
                 <UtilBar label="Mạng I/O" pct={81} />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#DCE5DF]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-[#DCE5DF]">
                 {[
                   { label: "Uptime", value: "99.97%" },
                   { label: "Khu vực", value: "ap-se-1" },
@@ -469,9 +466,6 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
                   <h2 className="text-[14px] font-semibold text-[#24312B]">
                     Cấu hình giới hạn tốc độ Nginx
                   </h2>
-                  <p className="text-[12px] text-[#69766F] mt-0.5">
-                    Bảo vệ máy chủ khỏi spam và tràn bộ nhớ xử lý video.
-                  </p>
                 </div>
               </div>
 
@@ -490,21 +484,18 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
                 value={maxUploads}
                 onChange={setMaxUploads}
                 suffix="lần"
-                helper="Số file video tối đa một IP có thể tải lên."
               />
               <ConfigInput
                 label="Cửa sổ thời gian"
                 value={timeWindow}
                 onChange={setTimeWindow}
                 suffix="phút"
-                helper="Thời gian trước khi bộ đếm reset cho một IP."
               />
               <ConfigInput
                 label="Dung lượng tối đa"
                 value={maxFileSize}
                 onChange={setMaxFileSize}
                 suffix="MB"
-                helper="Giới hạn dung lượng tối đa cho mỗi file video."
               />
             </div>
 
@@ -524,7 +515,7 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
                 <h2 className="text-[14px] font-semibold text-[#24312B]">
                   Nhật ký hoạt động tóm tắt
                 </h2>
-                <Badge variant="neutral">{LOG_ROWS.length} bản ghi</Badge>
+                <Badge variant="neutral">{logRows.length} bản ghi</Badge>
                 <Button
                   variant="ghost"
                   size="sm"

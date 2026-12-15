@@ -345,9 +345,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
             <h1 className="text-[17px] font-bold text-[#24312B] tracking-tight leading-tight">
               Nhật ký máy chủ (Server Logs)
             </h1>
-            <p className="text-[12px] text-[#69766F]">
-              Giám sát sự kiện, kiểm tra lỗi runtime và theo dõi các dịch vụ AI Coach
-            </p>
           </div>
 
           {/* Header Action Buttons */}

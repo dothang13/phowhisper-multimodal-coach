@@ -77,38 +77,65 @@ export default function SignUpPage({
   const [agreeTerms, setAgreeTerms] = useState(true);
 
   const [formError, setFormError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validateName = (value: string): string | null => {
+    if (!value.trim()) return "Vui lòng nhập họ và tên.";
+    return null;
+  };
+
+  const validateEmail = (value: string): string | null => {
+    const trimmed = value.trim();
+    if (!trimmed) return "Vui lòng nhập địa chỉ email.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      return "Địa chỉ email không đúng định dạng.";
+    }
+    return null;
+  };
+
+  const validatePassword = (value: string): string | null => {
+    if (!value) return "Vui lòng nhập mật khẩu.";
+    if (value.length < 8) return "Mật khẩu phải có độ dài tối thiểu 8 ký tự.";
+    return null;
+  };
+
+  const validateConfirmPassword = (value: string, passValue: string): string | null => {
+    if (!value) return "Vui lòng xác nhận mật khẩu.";
+    if (value !== passValue) return "Mật khẩu xác nhận không khớp.";
+    return null;
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
     setSuccessMessage(null);
 
-    // Validation
-    if (!name.trim()) {
-      setFormError("Vui lòng nhập họ và tên.");
+    const nextNameError = validateName(name);
+    const nextEmailError = validateEmail(email);
+    const nextPasswordError = validatePassword(password);
+    const nextConfirmError = validateConfirmPassword(confirmPassword, password);
+
+    setNameError(nextNameError);
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    setConfirmPasswordError(nextConfirmError);
+
+    if (nextNameError || nextEmailError || nextPasswordError || nextConfirmError) {
       return;
     }
-    if (!email.trim() || !email.includes("@")) {
-      setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
-      return;
-    }
-    if (password.length < 8) {
-      setFormError("Mật khẩu phải có độ dài tối thiểu 8 ký tự.");
-      return;
-    }
-    if (password !== confirmPassword) {
-      setFormError("Mật khẩu xác nhận không khớp.");
-      return;
-    }
+
     if (!agreeTerms) {
       setFormError("Vui lòng đồng ý với Điều khoản sử dụng.");
       return;
     }
 
     setIsSubmitting(true);
-    const result = await register(email, password, name);
+    const result = await register(email.trim(), password, name.trim());
     setIsSubmitting(false);
 
     if (result.success) {
@@ -222,7 +249,7 @@ export default function SignUpPage({
           )}
 
           {/* Form */}
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
             {/* Full Name */}
             <div className="space-y-1.5">
               <label
@@ -237,12 +264,19 @@ export default function SignUpPage({
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
+                  if (nameError) setNameError(null);
                   if (formError) setFormError(null);
                 }}
-                required
-                placeholder="Nguyễn Văn A"
-                className="w-full h-11 px-3.5 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border border-[#DCE5DF] outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-all"
+                onBlur={() => setNameError(validateName(name))}
+                className={`w-full h-11 px-3.5 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border outline-none transition-all ${
+                  nameError
+                    ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]"
+                    : "border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749]"
+                }`}
               />
+              {nameError && (
+                <p className="text-[12px] font-medium text-[#DC2626]">{nameError}</p>
+              )}
             </div>
 
             {/* Email */}
@@ -259,12 +293,19 @@ export default function SignUpPage({
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
+                  if (emailError) setEmailError(null);
                   if (formError) setFormError(null);
                 }}
-                required
-                placeholder="student@university.edu.vn"
-                className="w-full h-11 px-3.5 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border border-[#DCE5DF] outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-all"
+                onBlur={() => setEmailError(validateEmail(email))}
+                className={`w-full h-11 px-3.5 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border outline-none transition-all ${
+                  emailError
+                    ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]"
+                    : "border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749]"
+                }`}
               />
+              {emailError && (
+                <p className="text-[12px] font-medium text-[#DC2626]">{emailError}</p>
+              )}
             </div>
 
             {/* Password */}
@@ -282,11 +323,16 @@ export default function SignUpPage({
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
+                    if (passwordError) setPasswordError(null);
+                    if (confirmPasswordError) setConfirmPasswordError(null);
                     if (formError) setFormError(null);
                   }}
-                  required
-                  placeholder="Tối thiểu 8 ký tự"
-                  className="w-full h-11 px-3.5 pr-11 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border border-[#DCE5DF] outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-all"
+                  onBlur={() => setPasswordError(validatePassword(password))}
+                  className={`w-full h-11 px-3.5 pr-11 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border outline-none transition-all ${
+                    passwordError
+                      ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]"
+                      : "border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749]"
+                  }`}
                 />
                 <button
                   type="button"
@@ -297,6 +343,9 @@ export default function SignUpPage({
                   {showPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
                 </button>
               </div>
+              {passwordError && (
+                <p className="text-[12px] font-medium text-[#DC2626]">{passwordError}</p>
+              )}
             </div>
 
             {/* Confirm Password */}
@@ -314,11 +363,17 @@ export default function SignUpPage({
                   value={confirmPassword}
                   onChange={(e) => {
                     setConfirmPassword(e.target.value);
+                    if (confirmPasswordError) setConfirmPasswordError(null);
                     if (formError) setFormError(null);
                   }}
-                  required
-                  placeholder="Nhập lại mật khẩu"
-                  className="w-full h-11 px-3.5 pr-11 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border border-[#DCE5DF] outline-none focus:border-[#276749] focus:ring-1 focus:ring-[#276749] transition-all"
+                  onBlur={() =>
+                    setConfirmPasswordError(validateConfirmPassword(confirmPassword, password))
+                  }
+                  className={`w-full h-11 px-3.5 pr-11 text-[13.5px] font-medium text-[#24312B] bg-white rounded-xl border outline-none transition-all ${
+                    confirmPasswordError
+                      ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]"
+                      : "border-[#DCE5DF] focus:border-[#276749] focus:ring-1 focus:ring-[#276749]"
+                  }`}
                 />
                 <button
                   type="button"
@@ -329,6 +384,11 @@ export default function SignUpPage({
                   {showConfirm ? <EyeClosedIcon /> : <EyeOpenIcon />}
                 </button>
               </div>
+              {confirmPasswordError && (
+                <p className="text-[12px] font-medium text-[#DC2626]">
+                  {confirmPasswordError}
+                </p>
+              )}
             </div>
 
             {/* Terms checkbox */}
