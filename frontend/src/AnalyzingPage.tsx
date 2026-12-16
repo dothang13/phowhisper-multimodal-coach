@@ -349,9 +349,25 @@ export default function AnalyzingPage({ onNav, onDone, userRole }: AnalyzingPage
               </div>
 
               {errorMessage && (
-                <div className="w-full p-3 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] flex items-center gap-2 text-left">
-                  <span>⚠️</span>
-                  <span>{errorMessage}</span>
+                <div className="w-full p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FCA5A5] text-[#991B1B] text-[12.5px] flex items-start gap-2.5 text-left overflow-hidden">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="flex-shrink-0 mt-0.5 text-[#DC2626]"
+                  >
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] leading-relaxed">
+                    {errorMessage}
+                  </span>
                 </div>
               )}
 
