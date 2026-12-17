@@ -1,0 +1,46 @@
+# Dockerfile cho Hugging Face Spaces (Docker SDK - Port 7860, non-root user 1000)
+FROM python:3.10-slim
+
+# Tạo user non-root UID 1000 theo chuẩn Hugging Face Spaces
+RUN useradd -m -u 1000 user
+
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HOME=/home/user \
+    PATH="/home/user/.local/bin:$PATH" \
+    UPLOAD_DIR=/tmp/uploads \
+    TEMP_EVAL_DIR=/tmp/temp_eval \
+    WEIGHTS_DIR=/app/weights \
+    SCRIPTS_DIR=/app/scripts
+
+# Cài đặt thư viện hệ thống cần cho ffmpeg, OpenCV, MediaPipe và PostgreSQL
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    curl \
+    ffmpeg \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cài đặt Python dependencies (dùng PyTorch CPU nhẹ hơn cho HF CPU Spaces)
+COPY backend/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r /app/requirements.txt
+
+# Copy mã nguồn Backend, AI Scripts và Weights
+COPY --chown=user:user backend/ /app/
+COPY --chown=user:user scripts/ /app/scripts/
+COPY --chown=user:user weights/ /app/weights/
+
+# Tạo thư mục lưu file tạm & uploads có quyền ghi cho user 1000
+RUN mkdir -p /tmp/uploads/avatars /tmp/temp_eval \
+    && chown -R user:user /tmp/uploads /tmp/temp_eval /app
+
+USER user
+
+EXPOSE 7860
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
