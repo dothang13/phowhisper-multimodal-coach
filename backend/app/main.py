@@ -19,19 +19,29 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-        # Đảm bảo các cột mới trên bảng users (avatar_url, target_wpm) tồn tại với DB đã tạo trước đó
-        def _ensure_user_columns(sync_conn):
+        # Đảm bảo các cột mới và index tồn tại với DB đã tạo trước đó
+        def _ensure_schema_and_indexes(sync_conn):
             from sqlalchemy import inspect, text
             insp = inspect(sync_conn)
-            if "users" not in insp.get_table_names():
-                return
-            existing_cols = {col["name"] for col in insp.get_columns("users")}
-            if "avatar_url" not in existing_cols:
-                sync_conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(512)"))
-            if "target_wpm" not in existing_cols:
-                sync_conn.execute(text("ALTER TABLE users ADD COLUMN target_wpm INTEGER NOT NULL DEFAULT 145"))
+            tables = set(insp.get_table_names())
+            if "users" in tables:
+                existing_cols = {col["name"] for col in insp.get_columns("users")}
+                if "avatar_url" not in existing_cols:
+                    sync_conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(512)"))
+                if "target_wpm" not in existing_cols:
+                    sync_conn.execute(text("ALTER TABLE users ADD COLUMN target_wpm INTEGER NOT NULL DEFAULT 145"))
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_users_role ON users (role)"))
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_users_is_active ON users (is_active)"))
+            if "presentations" in tables:
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_presentations_user_id ON presentations (user_id)"))
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_presentations_scenario ON presentations (scenario)"))
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_presentations_status ON presentations (status)"))
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_presentations_created_at ON presentations (created_at)"))
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_presentations_user_created ON presentations (user_id, created_at)"))
+            if "analysis_results" in tables:
+                sync_conn.execute(text("CREATE INDEX IF NOT EXISTS ix_analysis_results_presentation_id ON analysis_results (presentation_id)"))
 
-        await conn.run_sync(_ensure_user_columns)
+        await conn.run_sync(_ensure_schema_and_indexes)
 
     # Ensure upload directories exist
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -40,6 +50,13 @@ async def lifespan(app: FastAPI):
 
     # Seed initial demo accounts
     await seed_initial_users()
+
+    # Prune old system logs (> 30 days or > 5000 rows)
+    try:
+        from app.services.system_service import prune_old_system_logs
+        await prune_old_system_logs()
+    except Exception as ex:
+        logger.warning(f"System log pruning skipped: {ex}")
 
     # Recover interrupted PENDING / PROCESSING jobs from previous run
     try:

@@ -118,12 +118,6 @@ async def seed_initial_users():
                     )
                     session.add(new_user)
                     logger.info(f"Seeded user: {item['email']} ({item['role']})")
-                else:
-                    # Đảm bảo role và is_active khớp với mock seed
-                    if existing.role != item["role"] or existing.is_active != item["is_active"]:
-                        existing.role = item["role"]
-                        existing.is_active = item["is_active"]
-                        existing.avatar_text = item["avatar_text"]
             await session.commit()
         except Exception as e:
             logger.error(f"Error seeding initial users: {e}")

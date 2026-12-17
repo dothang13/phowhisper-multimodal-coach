@@ -1,8 +1,8 @@
 import uuid
 import logging
 from typing import Optional
-from datetime import datetime
-from sqlalchemy import select
+from datetime import datetime, timedelta
+from sqlalchemy import select, delete, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -121,3 +121,36 @@ async def write_system_log_background(
             details=details,
             stack_trace=stack_trace,
         )
+
+
+async def prune_old_system_logs(retention_days: int = 30, max_rows: int = 5000) -> int:
+    """
+    Tự động dọn các nhật ký hệ thống quá hạn (> retention_days) hoặc vượt quá max_rows
+    để tránh bảng system_logs phình to theo thời gian.
+    """
+    deleted_total = 0
+    async with async_session_maker() as session:
+        try:
+            cutoff = datetime.utcnow() - timedelta(days=retention_days)
+            res_age = await session.execute(
+                delete(SystemLogRecord).where(SystemLogRecord.timestamp < cutoff)
+            )
+            deleted_total += res_age.rowcount or 0
+
+            # Nếu vẫn còn hơn max_rows, xóa các bản ghi cũ nhất vượt ngưỡng
+            keep_ids_subq = (
+                select(SystemLogRecord.id)
+                .order_by(desc(SystemLogRecord.timestamp), desc(SystemLogRecord.id))
+                .limit(max_rows)
+            )
+            res_excess = await session.execute(
+                delete(SystemLogRecord).where(SystemLogRecord.id.notin_(keep_ids_subq))
+            )
+            deleted_total += res_excess.rowcount or 0
+            await session.commit()
+            if deleted_total > 0:
+                logger.info(f"[SystemLogs] Đã dọn {deleted_total} bản ghi nhật ký cũ.")
+        except Exception as exc:
+            logger.warning(f"Không thể dọn dẹp system_logs: {exc}")
+            await session.rollback()
+    return deleted_total
