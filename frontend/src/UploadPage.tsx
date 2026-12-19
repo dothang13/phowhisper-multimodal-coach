@@ -172,14 +172,11 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
         </div>
 
         {/* Top Header */}
-        <header className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pt-5 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <header className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-8 pt-6 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-[24px] sm:text-[26px] font-bold text-[#172b25] tracking-tight leading-tight">
               Tải lên video thuyết trình
             </h1>
-            <p className="text-[13.5px] text-[#75817b] mt-0.5">
-              Chọn ngữ cảnh và tải video lên để AI phân tích đa phương thức
-            </p>
           </div>
 
           {/* Clean Step Indicator */}
@@ -461,13 +458,13 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
               <h2 className="text-[14.5px] font-bold text-[#172b25]">Mẹo hữu ích</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {UPLOAD_TIPS.map((tip, i) => (
                 <div
                   key={i}
-                  className="bg-[#f5faf7] rounded-2xl border border-[#e5eee9] p-3.5 flex items-start gap-3"
+                  className="bg-[#f5faf7] rounded-2xl border border-[#e5eee9] px-4 py-3 flex items-center gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#e0f5e9] text-[#176b4b] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#e0f5e9] text-[#176b4b] flex items-center justify-center flex-shrink-0">
                     {i === 0 ? (
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -494,11 +491,8 @@ export default function UploadPage({ onNav, onAnalyze, userRole }: UploadPagePro
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#172b25] leading-snug">
+                    <p className="text-[13.5px] font-semibold text-[#172b25] leading-snug">
                       {tip.title}
-                    </p>
-                    <p className="text-[12px] text-[#75817b] leading-relaxed mt-0.5">
-                      {tip.desc}
                     </p>
                   </div>
                 </div>

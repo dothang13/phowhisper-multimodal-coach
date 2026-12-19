@@ -110,6 +110,8 @@ interface UsersPageProps {
 export default function UsersPage({ onNav }: UsersPageProps) {
   const [users, setUsers] = useState<User[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [activeTotal, setActiveTotal] = useState(0);
+  const [bannedTotal, setBannedTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">("all");
   const [page, setPage] = useState(1);
@@ -123,14 +125,18 @@ export default function UsersPage({ onNav }: UsersPageProps) {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    adminService
-      .getUsers({
+    const q = search.trim() || undefined;
+    Promise.all([
+      adminService.getUsers({
         skip: (page - 1) * PAGE_SIZE,
         limit: PAGE_SIZE,
-        search: search.trim() || undefined,
+        search: q,
         status_filter: statusFilter,
-      })
-      .then((res) => {
+      }),
+      adminService.getUsers({ skip: 0, limit: 1, search: q, status_filter: "active" }),
+      adminService.getUsers({ skip: 0, limit: 1, search: q, status_filter: "banned" }),
+    ])
+      .then(([res, activeRes, bannedRes]) => {
         if (mounted) {
           setUsers(
             res.items.map((it) => ({
@@ -143,6 +149,8 @@ export default function UsersPage({ onNav }: UsersPageProps) {
             }))
           );
           setTotalCount(res.total);
+          setActiveTotal(activeRes.total);
+          setBannedTotal(bannedRes.total);
           setLoading(false);
         }
       })
@@ -168,6 +176,13 @@ export default function UsersPage({ onNav }: UsersPageProps) {
       setUsers((prev) =>
         prev.map((u) => (u.id === user.id ? { ...u, status: targetStatus } : u))
       );
+      if (targetStatus === "banned") {
+        setActiveTotal((n) => Math.max(0, n - 1));
+        setBannedTotal((n) => n + 1);
+      } else {
+        setActiveTotal((n) => n + 1);
+        setBannedTotal((n) => Math.max(0, n - 1));
+      }
       showToast(
         action === "ban"
           ? `Đã khóa tài khoản ${user.name}.`
@@ -219,9 +234,6 @@ export default function UsersPage({ onNav }: UsersPageProps) {
                   Tổng: {totalCount} tài khoản
                 </span>
               </div>
-              <p className="text-[13.5px] text-[#75817b] mt-0.5">
-                Tìm kiếm, lọc trạng thái và quản lý quyền truy cập của sinh viên
-              </p>
             </div>
           </header>
 
@@ -231,22 +243,19 @@ export default function UsersPage({ onNav }: UsersPageProps) {
               {
                 label: "Tổng kết quả phù hợp",
                 value: loading ? "—" : totalCount,
-                sub: "Theo bộ lọc hiện tại",
                 highlight: false,
               },
               {
-                label: "Đang hoạt động (trang này)",
-                value: loading ? "—" : users.filter((u) => u.status === "active").length,
-                sub: "Tài khoản bình thường",
+                label: "Tài khoản bình thường",
+                value: loading ? "—" : activeTotal,
                 highlight: true,
               },
               {
-                label: "Đang bị khóa (trang này)",
-                value: loading ? "—" : users.filter((u) => u.status === "banned").length,
-                sub: "Tạm đình chỉ truy cập",
+                label: "Tạm đình chỉ truy cập",
+                value: loading ? "—" : bannedTotal,
                 highlight: false,
               },
-            ].map(({ label, value, sub, highlight }) => (
+            ].map(({ label, value, highlight }) => (
               <div
                 key={label}
                 className="bg-white border border-[#e5eee9] rounded-[19px] px-5 py-4 space-y-1"
@@ -259,7 +268,6 @@ export default function UsersPage({ onNav }: UsersPageProps) {
                 >
                   {value}
                 </p>
-                <p className="text-[12px] text-[#75817b]">{sub}</p>
               </div>
             ))}
           </section>

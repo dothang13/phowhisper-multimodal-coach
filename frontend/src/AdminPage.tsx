@@ -200,9 +200,6 @@ export default function AdminPage({ onNav, userRole }: AdminPageProps) {
                   {systemStatus.status === "healthy" ? "Hệ thống ổn định" : systemStatus.status}
                 </Badge>
               </div>
-              <p className="text-[13.5px] text-[#75817b] mt-0.5">
-                Giám sát hàng đợi xử lý AI và điều chỉnh giới hạn tải lên
-              </p>
             </div>
 
             <div className="flex items-center gap-3 text-[12.5px] text-[#68766f]">

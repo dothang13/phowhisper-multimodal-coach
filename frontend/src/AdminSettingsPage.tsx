@@ -326,9 +326,6 @@ export default function AdminSettingsPage({
               Hồ sơ &amp; Bảo mật
             </span>
           </div>
-          <p className="text-[13.5px] text-[#75817b] mt-0.5">
-            Quản lý hồ sơ tài khoản quản trị và mật khẩu đăng nhập
-          </p>
         </header>
 
         {/* Content Body — Balanced 2-Column Pastel Layout + Compact Logout Bar */}

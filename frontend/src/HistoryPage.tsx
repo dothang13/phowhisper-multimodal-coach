@@ -289,9 +289,6 @@ export default function HistoryPage({
                   Tổng số: {sessions.length} phiên
                 </span>
               </div>
-              <p className="text-[13.5px] text-[#75817b] mt-0.5">
-                Xem lại toàn bộ bài thuyết trình đã phân tích và mở báo cáo chi tiết
-              </p>
             </div>
 
             <Button

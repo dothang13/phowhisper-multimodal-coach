@@ -135,7 +135,7 @@ export default function LoginPage({
           <span className="absolute top-28 right-32 text-[#6fc59e] text-[12px] opacity-60">✦</span>
         </div>
 
-        <div className="relative z-10 max-w-[430px] w-full flex flex-col gap-7">
+        <div className="relative z-10 max-w-[460px] w-full flex flex-col gap-11">
           {/* Logo */}
           <button
             type="button"
@@ -147,25 +147,25 @@ export default function LoginPage({
           </button>
 
           {/* Value Prop */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e3f4eb] border border-[#cdebd9] text-[#176b4b] text-[12px] font-semibold">
               <span>✦</span>
               <span>AI Multimodal Presentation Coach</span>
             </div>
-            <h2 className="text-[34px] font-extrabold leading-[1.2] tracking-tight text-[#172b25]">
+            <h2 className="text-[36px] font-extrabold leading-[1.18] tracking-tight text-[#172b25]">
               Tự tin bảo vệ{" "}
-              <span className="text-[#176b4b]">đề án thuyết trình</span>
+              <span className="text-[#176b4b]">đồ án thuyết trình</span>
             </h2>
-            <p className="text-[14.5px] text-[#5f6f67] leading-relaxed">
-              Nền tảng ứng dụng AI đa phương thức giúp sinh viên phân tích ánh
-              mắt, nhịp độ nói, từ đệm và ngôn ngữ cơ thể theo thời gian thực.
-            </p>
           </div>
 
           {/* Clean Metric Feature Card */}
           <div className="rounded-[20px] p-5 flex items-start gap-3.5 border border-[#dcefe4] bg-white/95">
-            <div className="w-10 h-10 rounded-2xl bg-[#dff3e8] text-[#176b4b] flex items-center justify-center flex-shrink-0 font-bold text-sm">
-              ✓
+            <div className="w-10 h-10 rounded-2xl bg-[#dff3e8] text-[#176b4b] flex items-center justify-center flex-shrink-0">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="12" width="3.5" height="8" rx="1.2" fill="#46a87d" />
+                <rect x="10.25" y="7" width="3.5" height="13" rx="1.2" fill="#1f855c" />
+                <rect x="16.5" y="4" width="3.5" height="16" rx="1.2" fill="#176b4b" />
+              </svg>
             </div>
             <div className="space-y-1 flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
@@ -180,7 +180,7 @@ export default function LoginPage({
                 Tốc độ nói: 145 WPM · Giao tiếp mắt: 88%
               </p>
               <p className="text-[12px] text-[#68766f]">
-                Đạt chuẩn thuyết trình bảo vệ đề tài tốt nghiệp PBL6
+                Đạt chuẩn thuyết trình đồ án chuyên ngành PBL6
               </p>
             </div>
           </div>
@@ -189,7 +189,7 @@ export default function LoginPage({
 
       {/* RIGHT COLUMN — Login Form */}
       <div className="w-full lg:w-1/2 flex flex-col items-center justify-center px-5 sm:px-10 py-10 relative">
-        <div className="w-full max-w-[440px] bg-white border border-[#e5eee9] rounded-[24px] p-7 sm:p-8 space-y-6">
+        <div className="w-full max-w-[450px] bg-white border border-[#e5eee9] rounded-[24px] p-8 sm:p-10 space-y-7">
           {/* Logo for mobile */}
           <button
             type="button"
@@ -201,13 +201,10 @@ export default function LoginPage({
           </button>
 
           {/* Headline */}
-          <div className="space-y-1">
+          <div className="pb-1">
             <h1 className="text-[26px] font-bold text-[#172b25] tracking-tight">
               Chào mừng trở lại
             </h1>
-            <p className="text-[13.5px] text-[#68766f]">
-              Đăng nhập bằng tài khoản được cấp để tiếp tục phiên làm việc.
-            </p>
           </div>
 
           {/* Error Alert */}
