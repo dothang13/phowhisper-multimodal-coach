@@ -12,9 +12,9 @@ function RadarChart({
 }: {
   metrics: DetailedSessionReport["radarMetrics"];
 }) {
-  const cx = 110,
-    cy = 110,
-    r = 76;
+  const cx = 150,
+    cy = 112,
+    r = 72;
 
   const axes = [
     { label: "Tốc độ (WPM)", angle: -90, value: metrics.wpmPercent },
@@ -39,7 +39,7 @@ function RadarChart({
       .join(" ") + " Z";
 
   return (
-    <svg viewBox="0 0 220 220" className="w-full max-w-[210px]">
+    <svg viewBox="0 0 300 224" className="w-full max-w-[280px]">
       <defs>
         <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#276749" stopOpacity="0.25" />
@@ -1217,9 +1217,6 @@ export default function ReportPage({ onNav, userRole }: ReportPageProps) {
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-[#172b25]">{report.gradeDescription}</p>
-                  <p className="text-[#75817b] text-[12px] truncate">
-                    Xếp hạng theo thang đo AI Coach
-                  </p>
                 </div>
                 {report.trendScore !== null && report.trendScore !== 0 && (
                   <div

@@ -172,7 +172,7 @@ export default function SignUpPage({
           <span className="absolute top-28 right-32 text-[#6fc59e] text-[12px] opacity-60">✦</span>
         </div>
 
-        <div className="relative z-10 max-w-[430px] w-full flex flex-col gap-7">
+        <div className="relative z-10 max-w-[430px] w-full flex flex-col gap-8">
           {/* Logo */}
           <button
             type="button"
@@ -184,19 +184,15 @@ export default function SignUpPage({
           </button>
 
           {/* Value Prop */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e3f4eb] border border-[#cdebd9] text-[#176b4b] text-[12px] font-semibold">
               <span>✦</span>
               <span>AI Multimodal Presentation Coach</span>
             </div>
-            <h2 className="text-[34px] font-extrabold leading-[1.2] tracking-tight text-[#172b25]">
+            <h2 className="text-[36px] font-extrabold leading-[1.18] tracking-tight text-[#172b25]">
               Bắt đầu hành trình thuyết trình{" "}
               <span className="text-[#176b4b]">tự tin &amp; chuyên nghiệp</span>
             </h2>
-            <p className="text-[14.5px] text-[#5f6f67] leading-relaxed">
-              Hệ thống huấn luyện thông minh giúp bạn tự động đánh giá từng phiên
-              thuyết trình, chỉ ra điểm mạnh và lộ trình cải thiện cá nhân.
-            </p>
           </div>
 
           {/* Clean Skill Preview Card */}
@@ -239,13 +235,10 @@ export default function SignUpPage({
           </button>
 
           {/* Headline */}
-          <div className="space-y-1">
+          <div className="pb-1">
             <h1 className="text-[26px] font-bold text-[#172b25] tracking-tight">
               Tạo tài khoản mới
             </h1>
-            <p className="text-[13.5px] text-[#68766f]">
-              Đăng ký để bắt đầu trải nghiệm AI Huấn luyện viên thuyết trình.
-            </p>
           </div>
 
           {/* Success message banner */}

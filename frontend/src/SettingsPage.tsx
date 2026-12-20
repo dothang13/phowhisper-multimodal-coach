@@ -401,9 +401,6 @@ export default function SettingsPage({ onNav, userRole }: SettingsPageProps) {
                 Hồ sơ &amp; Bảo mật
               </span>
             </div>
-            <p className="text-[13.5px] text-[#75817b] mt-0.5">
-              Quản lý hồ sơ cá nhân, tốc độ nói mục tiêu và bảo mật mật khẩu
-            </p>
           </div>
         </header>
 

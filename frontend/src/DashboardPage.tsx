@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import Sidebar, { UserRole } from "./Sidebar";
 import { CHART_DATA, getStoredSessions } from "./mocks/mockHistory";
 import { Button, Badge } from "./components/common";
-import { presentationService, DashboardStatsResponse } from "./services";
+import { presentationService, DashboardStatsResponse, PresentationHistoryItem, WeeklyTrendItem } from "./services";
 import { useAuth } from "./context/AuthContext";
 import studentWelcomeImg from "./assets/student-welcome.png";
 
@@ -254,15 +254,19 @@ export default function DashboardPage({
   const { currentUser } = useAuth();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [stats, setStats] = useState<DashboardStatsResponse | null>(null);
+  const [historyItems, setHistoryItems] = useState<PresentationHistoryItem[] | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isSubscribed = true;
-    presentationService
-      .getDashboardStats()
-      .then((data) => {
+    Promise.all([
+      presentationService.getDashboardStats(),
+      presentationService.getHistory().catch(() => null),
+    ])
+      .then(([data, hist]) => {
         if (!isSubscribed) return;
         setStats(data);
+        if (hist) setHistoryItems(hist);
         setLoading(false);
       })
       .catch((err) => {
@@ -296,9 +300,43 @@ export default function DashboardPage({
     ? mockSessions[0].score - mockSessions[mockSessions.length - 1].score
     : 0;
 
-  const weeklyTrends = stats
-    ? stats.weekly_trends || []
-    : CHART_DATA;
+  const weeklyTrends: WeeklyTrendItem[] = (() => {
+    if (historyItems) {
+      const completed = historyItems.filter(
+        (h) => h.status === "COMPLETED" && typeof h.total_score === "number"
+      );
+      const nowMs = Date.now();
+      const weekMs = 7 * 24 * 60 * 60 * 1000;
+      return [0, 1, 2, 3].map((idx) => {
+        const endMs = nowMs - (3 - idx) * weekMs;
+        const startMs = endMs - weekMs;
+        const inWeek = completed.filter((h) => {
+          const t = new Date(h.created_at).getTime();
+          return !Number.isNaN(t) && t >= startMs && (idx === 3 ? t <= endMs + 60000 : t < endMs);
+        });
+        const avg =
+          inWeek.length > 0
+            ? Math.round(inWeek.reduce((acc, s) => acc + (s.total_score || 0), 0) / inWeek.length)
+            : 0;
+        const avgEye =
+          inWeek.length > 0
+            ? inWeek.reduce((acc, s) => acc + (s.eye_contact_score || 0), 0) / inWeek.length
+            : 0;
+        return {
+          label: `Tuần ${idx + 1}`,
+          score: avg,
+          sessions: inWeek.length,
+          topSkill:
+            inWeek.length === 0
+              ? "Chưa có phiên"
+              : avgEye >= 70
+              ? "Giao tiếp mắt"
+              : stats?.top_skill || "Tốc độ nói",
+        };
+      });
+    }
+    return stats ? stats.weekly_trends || [] : CHART_DATA;
+  })();
 
   const recentSessions = stats
     ? (stats.recent_sessions || []).map((r) => {
@@ -307,13 +345,18 @@ export default function DashboardPage({
           PITCHING: "Gọi vốn (Pitching)",
           INTERVIEW: "Hùng biện",
         };
+        const histMatch = historyItems?.find((h) => h.id === r.id);
+        const roundedScore =
+          histMatch && typeof histMatch.total_score === "number"
+            ? Math.round(histMatch.total_score)
+            : r.score;
         return {
           id: r.id,
           title: r.title,
           context: (r.scenario && scenarioMap[r.scenario]) || "Bảo vệ đồ án",
           date: r.date,
           duration: r.duration || "00:00",
-          score: r.score,
+          score: roundedScore,
           eyeContact: r.eye_contact,
           wpm: r.wpm,
           trend: null as number | null,

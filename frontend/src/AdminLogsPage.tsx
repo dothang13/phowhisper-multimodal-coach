@@ -358,9 +358,6 @@ export default function AdminLogsPage({ onNav }: AdminLogsPageProps) {
                   {filteredLogs.length} bản ghi
                 </span>
               </div>
-              <p className="text-[13.5px] text-[#75817b] mt-0.5">
-                Tra cứu sự kiện hệ thống, mã HTTP và chi tiết xử lý
-              </p>
             </div>
 
             <div className="flex items-center gap-2.5">

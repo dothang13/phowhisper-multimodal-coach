@@ -49,7 +49,7 @@ function ProgressBar({
 /* ── Custom Pastel Laptop + Floating Stickers Illustration ──────── */
 function HeroLaptopIllustration() {
   return (
-    <div className="relative hidden lg:block w-[240px] xl:w-[280px] flex-shrink-0 select-none pointer-events-none mt-4">
+    <div className="relative hidden lg:block w-[250px] xl:w-[305px] flex-shrink-0 select-none pointer-events-none mt-60">
       {/* Soft pastel circle halo watermark behind laptop */}
       <div
         aria-hidden="true"
@@ -183,8 +183,6 @@ function HeroLaptopIllustration() {
 
 const NAV_LINKS = [
   "Tính năng",
-  "Quy trình phân tích",
-  "Đề án PBL6",
   "Quản trị viên",
 ];
 
@@ -473,8 +471,8 @@ export default function LandingPage({
         <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 my-auto">
           <div className="grid lg:grid-cols-12 gap-6 xl:gap-8 items-center">
             {/* Left + Center Illustration (7 cols) */}
-            <div className="lg:col-span-7 flex items-end justify-between gap-3">
-              <div className="space-y-5 max-w-[490px] flex-1 min-w-0">
+            <div className="lg:col-span-7 flex items-center justify-between gap-4">
+              <div className="space-y-8 max-w-[500px] flex-1 min-w-0">
                 {/* Pill Badge */}
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e3f4eb] border border-[#cdebd9] text-[#176b4b] text-[12.5px] font-semibold">
                   <span>✦</span>
@@ -482,22 +480,15 @@ export default function LandingPage({
                 </div>
 
                 {/* Main Headline */}
-                <h1 className="text-[30px] sm:text-[36px] xl:text-[42px] font-extrabold text-[#172b25] leading-[1.16] tracking-tight">
+                <h1 className="text-[32px] sm:text-[40px] xl:text-[46px] font-extrabold text-[#172b25] leading-[1.15] tracking-tight">
                   Nâng cao kỹ năng thuyết trình với{" "}
-                  <span className="text-[#176b4b] block">
+                  <span className="text-[#176b4b] block mt-1.5">
                     AI Multimodal Coach
                   </span>
                 </h1>
 
-                {/* Subheadline */}
-                <p className="text-[15px] sm:text-[16px] text-[#5f6f67] leading-relaxed">
-                  Phân tích video và giọng nói của sinh viên theo thời gian thực.
-                  Đo lường mức độ giao tiếp mắt, tư thế, tốc độ nói và từ đệm với
-                  phản hồi khách quan và chi tiết từ AI.
-                </p>
-
                 {/* CTAs */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                   <button
                     type="button"
                     onClick={onSignUp}
@@ -526,7 +517,7 @@ export default function LandingPage({
                 </div>
 
                 {/* Feature Highlights */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-[#d8ede1]">
                   <div className="flex items-center gap-2.5">
                     <span className="w-9 h-9 rounded-full bg-[#e3f4eb] border border-[#cdebd9] text-[#176b4b] flex items-center justify-center flex-shrink-0">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
