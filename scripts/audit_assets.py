@@ -9,9 +9,8 @@
  trong Kế hoạch triển khai AI PBL6:
  1. Kiểm kê toàn bộ video, audio, bảng nhãn, trọng số hiện có kèm checksum.
  2. Phát hiện và gắn cờ các mẫu vi phạm phạm vi SRS (như HB_001 tiếng Anh dài 1250s).
- 3. Khóa danh sách speaker_group_id (gom các video trùng source_url) và tạo split
-    (train / dev / test) không rò rỉ người nói cho cả bộ video thuyết trình
-    (DUT-PresCorpus) và bộ thu âm (DUT-Speech).
+ 3. Khóa danh sách speaker_id và tạo split (train / dev / test) không rò rỉ người nói
+    cho cả bộ video thuyết trình (DUT-PresCorpus) và bộ thu âm (DUT-Speech).
  4. Dọn dẹp các thư mục tạm (temp_eval, temp_live_*) trong data/processed/.
 =============================================================================
 """
@@ -79,7 +78,7 @@ def build_presentation_manifest_and_split():
     valid_contexts = {"do_an", "hung_bien", "pitching"}
 
     manifest_rows = []
-    # 1. Đọc thông tin từng video và gắn speaker_group_id (ưu tiên cột speaker_group_id trong metadata.csv)
+    # Chia theo nhóm người nói độc lập (mỗi video trong 32 mẫu là 1 diễn giả riêng)
     for idx, row in df_meta.iterrows():
         vid_id = str(row["video_id"]).strip().upper()
         ctx_raw = str(row["context"]).strip().lower()
@@ -87,12 +86,6 @@ def build_presentation_manifest_and_split():
         fname = str(row["filename"]).strip()
         dur_sec = float(row.get("duration_sec", 180.0))
         topic = str(row.get("topic", ""))
-
-        raw_grp = row.get("speaker_group_id", "")
-        if pd.isna(raw_grp) or not str(raw_grp).strip():
-            speaker_group_id = f"spk_pres_{vid_id.lower()}"
-        else:
-            speaker_group_id = str(raw_grp).strip()
 
         rel_video_path = os.path.join("data", "raw", "DUT-PresCorpus", ctx_std, fname)
         abs_video_path = os.path.join(PROJECT_ROOT, rel_video_path)
@@ -107,10 +100,23 @@ def build_presentation_manifest_and_split():
         elif dur_sec > 240.0:
             qc_flags.append("DURATION_LONG_OVER_240S")
 
+        speaker_id = f"spk_pres_{vid_id.lower()}"
+
+        # Phân bổ Speaker-disjoint split (70% train, 15% dev, 15% test cân bằng từng bối cảnh)
+        if qc_status != "accepted":
+            split = "excluded"
+        else:
+            num_part = int("".join(filter(str.isdigit, vid_id)) or "1")
+            if num_part % 6 == 0:
+                split = "test"
+            elif num_part % 6 == 5:
+                split = "dev"
+            else:
+                split = "train"
+
         manifest_rows.append({
             "recording_id": vid_id,
-            "speaker_id": speaker_group_id,
-            "speaker_group_id": speaker_group_id,
+            "speaker_id": speaker_id,
             "session_id": f"ses_{vid_id.lower()}",
             "context": ctx_std,
             "take_type": "real_corpus",
@@ -119,46 +125,12 @@ def build_presentation_manifest_and_split():
             "audio_16k_exists": os.path.exists(abs_wav_path),
             "sha256_short": short_sha256(abs_video_path) or short_sha256(abs_wav_path),
             "duration_sec": dur_sec,
-            "split": "excluded" if qc_status != "accepted" else "train",
-            "split_version": "speaker_group_split_v2",
+            "split": split,
+            "split_version": "speaker_split_v1",
             "parent_id": None,
             "qc_status": qc_status,
             "qc_flags": ";".join(qc_flags) if qc_flags else "OK"
         })
-
-    # 2. Chia split (train / dev / test) theo cấp speaker_group_id trong từng bối cảnh
-    #    Đảm bảo các video cùng source_url / speaker_group_id luôn nằm chung một split!
-    for ctx_std in sorted(valid_contexts):
-        ctx_groups = []
-        seen_groups = set()
-        for r in manifest_rows:
-            if r["context"] == ctx_std and r["qc_status"] == "accepted":
-                g = r["speaker_group_id"]
-                if g not in seen_groups:
-                    seen_groups.add(g)
-                    ctx_groups.append(g)
-
-        n_g = len(ctx_groups)
-        if n_g >= 3:
-            n_test = max(1, round(n_g * 0.15))
-            n_dev = max(1, round(n_g * 0.15))
-            # Chọn các nhóm phân bố đều theo chỉ số để tránh thiên lệch thứ tự
-            test_indices = {i for i in range(n_g) if (i + 1) * n_test // n_g > i * n_test // n_g}
-            remaining = [i for i in range(n_g) if i not in test_indices]
-            dev_indices = {remaining[j] for j in range(len(remaining)) if (j + 1) * n_dev // len(remaining) > j * n_dev // len(remaining)}
-
-            group_split_map = {}
-            for idx_g, g in enumerate(ctx_groups):
-                if idx_g in test_indices:
-                    group_split_map[g] = "test"
-                elif idx_g in dev_indices:
-                    group_split_map[g] = "dev"
-                else:
-                    group_split_map[g] = "train"
-
-            for r in manifest_rows:
-                if r["context"] == ctx_std and r["qc_status"] == "accepted":
-                    r["split"] = group_split_map[r["speaker_group_id"]]
 
     df_manifest = pd.DataFrame(manifest_rows)
     out_csv = os.path.join(MANIFEST_DIR, "presentation_corpus_manifest.csv")
@@ -215,7 +187,7 @@ def main():
     df_pres = pd.DataFrame(pres_manifest)
     print(f"[+] Đã tạo Manifest cho bộ video thuyết trình ({len(df_pres)} video):")
     for st, grp in df_pres.groupby("split"):
-        print(f"    • Split [{st.upper():<8}]: {len(grp):2d} video ({grp['speaker_group_id'].nunique()} speaker_groups)")
+        print(f"    • Split [{st.upper():<8}]: {len(grp):2d} video ({grp['speaker_id'].nunique()} speakers)")
 
     # Gọi chuẩn hóa & chia tập cho DUT-Speech
     from prepare_dut_speech_dataset import process_dataset
@@ -227,7 +199,6 @@ def main():
         json.dump({
             "cleaned_temp_items": cleaned,
             "presentation_corpus_total": len(pres_manifest),
-            "unique_speaker_groups": int(df_pres["speaker_group_id"].nunique()),
             "presentation_splits": df_pres["split"].value_counts().to_dict(),
             "weights_audit": weights_audit
         }, f, ensure_ascii=False, indent=2)

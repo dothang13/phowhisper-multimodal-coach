@@ -1,0 +1,60 @@
+{
+  "architecture": "PhoWhisper-FAD (Multi-Scale AHG-Block + Aux Filler Head + Selective Unfreeze Layers 10-11)",
+  "eval_protocol": "Speaker-Disjoint DUT-Speech Test (language='vi', task='transcribe')",
+  "a0_baseline_force_vi": {
+    "num_samples": 25,
+    "wer": 26.79,
+    "cer": 12.99,
+    "word_acc": 73.21,
+    "char_acc": 87.01,
+    "filler_precision": 83.33,
+    "filler_recall": 19.23,
+    "filler_f1": 31.25,
+    "eval_seconds": 173.58
+  },
+  "a4_phowhisper_fad_force_vi": {
+    "num_samples": 25,
+    "wer": 12.87,
+    "cer": 7.19,
+    "word_acc": 87.13,
+    "char_acc": 92.81,
+    "filler_precision": 75.0,
+    "filler_recall": 57.69,
+    "filler_f1": 65.22,
+    "eval_seconds": 188.39
+  },
+  "sample_predictions": [
+    {
+      "ref": "Dạ xin chào thầy và các bạn, thì à, hôm nay nhóm em xin báo cáo tiến độ đồ án.",
+      "pred": "Dạ xin chào thầy và các bạn, thì à, hôm nay nhóm em xin báo cáo tiến độ đồ án."
+    },
+    {
+      "ref": "Giao diện của hệ thống được tụi em xây dựng bằng React, ờ, chạy rất mượt trên máy tính.",
+      "pred": "Giao diện của hệ thống được tụi em xây dựng bằng React, chạy rất mượt ở trên máy tính."
+    },
+    {
+      "ref": "Ở phần Backend thì, ừm, nhóm em dùng Python để xử lý các mô hình AI.",
+      "pred": "Ở phần Backend thì nhóm em dùng Python để xử lý các mô hình AI."
+    },
+    {
+      "ref": "Để lưu dữ liệu người dùng thì tụi em dùng Database, à, kết nối trực tiếp với Server.",
+      "pred": "Để lưu dữ liệu người dùng thì tụi em dùng Database kết nối trực tiếp với Server."
+    },
+    {
+      "ref": "Khi sinh viên bật Camera lên thuyết trình thì, kiểu như, hệ thống sẽ tự động quay video lại.",
+      "pred": "Khi sinh viên bật Camera lên thuyết trình thì, kiểu như hệ thống sẽ tự động quay video lại."
+    },
+    {
+      "ref": "Dữ liệu âm thanh từ Microphone được gửi qua API, ờm, để AI bóc băng thành chữ.",
+      "pred": "Dữ liệu âm thanh từ Microphone sẽ được gửi qua API để AI bóc băng thành chữ."
+    },
+    {
+      "ref": "Trên màn hình Dashboard có hiển thị biểu đồ, thì là, để sinh viên biết mình được mấy điểm.",
+      "pred": "Trên màn hình Dashboard có hiển thị biểu đồ, thì để sinh viên biết mình được mấy điểm."
+    },
+    {
+      "ref": "Sau khi chấm điểm xong thì hệ thống sẽ, à, gợi ý các mẹo giúp cải thiện bài nói.",
+      "pred": "Sau khi chấm điểm xong thì hệ thống sẽ gợi ý các mẹ giúp cải thiện bài nói."
+    }
+  ]
+}

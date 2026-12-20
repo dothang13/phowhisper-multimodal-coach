@@ -520,6 +520,7 @@ class AudioFeatureExtractor65D:
         self.asr_model = None
         self.asr_processor = None
         self.asr_device = "cpu"
+        self.asr_source = "phowhisper_lora_asr"
         self.last_transcript_info = {}
         self.last_audio_events = []
         self.last_quality_summary = {}
@@ -531,9 +532,26 @@ class AudioFeatureExtractor65D:
         try:
             import torch
             from transformers import WhisperForConditionalGeneration, WhisperProcessor
-            from peft import PeftModel
             self.asr_device = "cuda" if torch.cuda.is_available() else "cpu"
-            lora_dir = os.path.join(WEIGHTS_DIR, "whisper_lora_vietnamese")
+            eff_weights_dir = os.getenv("WEIGHTS_DIR") or WEIGHTS_DIR
+            fad_dir = os.path.join(eff_weights_dir, "phowhisper_fad_vietnamese")
+            lora_dir = os.path.join(eff_weights_dir, "whisper_lora_vietnamese")
+
+            # Priority 1: PhoWhisper-FAD (Multi-Scale AHG-Block + Aux Filler Head)
+            if os.path.exists(os.path.join(fad_dir, "phowhisper_fad_trainable.pt")):
+                try:
+                    from phowhisper_fad_model import PhoWhisperFAD
+                    self.asr_model = PhoWhisperFAD.load_fad_weights(fad_dir, map_location=self.asr_device)
+                    self.asr_processor = WhisperProcessor.from_pretrained(fad_dir)
+                    self.asr_source = "phowhisper_fad_asr"
+                    self.asr_model.to(self.asr_device)
+                    self.asr_model.eval()
+                    print(f"[AI Audio] Đã nạp PhoWhisper-FAD từ {fad_dir} ({self.asr_device})")
+                    return
+                except Exception as fad_err:
+                    print(f"[!] Không thể nạp PhoWhisper-FAD ({fad_err}), fallback sang PhoWhisper LoRA...")
+
+            # Priority 2: PhoWhisper Extended Cross-Attention rsLoRA (6-module)
             base_name = "vinai/PhoWhisper-small"
             cfg_path = os.path.join(lora_dir, "adapter_config.json")
             if os.path.exists(cfg_path):
@@ -541,11 +559,14 @@ class AudioFeatureExtractor65D:
                     base_name = json.load(f).get("base_model_name_or_path", base_name)
             base_model = WhisperForConditionalGeneration.from_pretrained(base_name)
             if os.path.exists(os.path.join(lora_dir, "adapter_model.safetensors")):
+                from peft import PeftModel
                 self.asr_model = PeftModel.from_pretrained(base_model, lora_dir)
                 self.asr_processor = WhisperProcessor.from_pretrained(lora_dir)
+                self.asr_source = "phowhisper_lora_asr"
             else:
                 self.asr_model = base_model
                 self.asr_processor = WhisperProcessor.from_pretrained(base_name)
+                self.asr_source = "phowhisper_base_asr"
             self.asr_model.to(self.asr_device)
             self.asr_model.eval()
         except Exception as e:
@@ -573,7 +594,7 @@ class AudioFeatureExtractor65D:
                 t1_sec = min(len(audio), start_sample + chunk_samples) / float(sr)
                 inputs = self.asr_processor(chunk, sampling_rate=sr, return_tensors="pt").input_features.to(self.asr_device)
                 with torch.no_grad():
-                    pred_ids = self.asr_model.generate(inputs, language="vi", task="transcribe", max_new_tokens=128)
+                    pred_ids = self.asr_model.generate(input_features=inputs, language="vi", task="transcribe", max_new_tokens=128)
                 text_seg = self.asr_processor.batch_decode(pred_ids, skip_special_tokens=True)[0].strip()
                 if text_seg:
                     full_texts.append(text_seg)
@@ -600,6 +621,7 @@ class AudioFeatureExtractor65D:
             _, nonlex_cnt, disc_cnt = detect_filler_events_in_text(full_transcript)
             whitespace_units = len(re.findall(r"\S+", re.sub(r"[,\.\!\?\;\:\"\(\)\[\]\-]+", " ", full_transcript)))
             return {
+                "source": self.asr_source,
                 "transcript_verbatim": full_transcript,
                 "segments": segments,
                 "whitespace_unit_count": whitespace_units,

@@ -1,0 +1,27 @@
+{
+  "architecture": "PhoWhisper-FAD (Multi-Scale AHG-Block + Aux Filler Head + Selective Unfreeze Layers 10-11)",
+  "no_peft_lora": true,
+  "lr_new_modules": 0.0003,
+  "lr_backbone_unfrozen": 2e-05,
+  "aux_loss_weight": 0.25,
+  "a0_baseline": {
+    "a0_test_loss": 2.3285577297210693,
+    "a0_test_wer": 21.02,
+    "a0_test_cer": 7.99,
+    "a0_test_word_acc": 78.98,
+    "a0_test_char_acc": 92.01,
+    "a0_test_filler_precision": 85.71,
+    "a0_test_filler_recall": 22.22,
+    "a0_test_filler_f1": 35.29
+  },
+  "a4_phowhisper_fad": {
+    "a4_fad_test_loss": 0.3448023498058319,
+    "a4_fad_test_wer": 54.02,
+    "a4_fad_test_cer": 43.28,
+    "a4_fad_test_word_acc": 45.98,
+    "a4_fad_test_char_acc": 56.72,
+    "a4_fad_test_filler_precision": 68.75,
+    "a4_fad_test_filler_recall": 40.74,
+    "a4_fad_test_filler_f1": 51.16
+  }
+}

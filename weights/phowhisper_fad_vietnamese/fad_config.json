@@ -1,0 +1,6 @@
+{
+  "architecture": "PhoWhisper-FAD",
+  "base_model": "vinai/PhoWhisper-small",
+  "unfreeze_top_n": 2,
+  "aux_hidden_dim": 256
+}
