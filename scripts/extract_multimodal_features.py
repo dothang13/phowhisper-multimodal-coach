@@ -752,6 +752,91 @@ class AudioFeatureExtractor65D:
             print(f"[!] Gemini Audio ASR không khả dụng ({e}), chuyển về ước lượng âm học.")
             return None
 
+    def _post_correct_code_switching_with_gemini(self, asr_res, api_key=None):
+        """
+        Hybrid Code-Switching Post-Correction (Cách 1):
+        - PhoWhisper-FAD / LoRA giữ vai trò chính: bóc băng tiếng Việt + bắt chuẩn từ đệm & mốc thời gian.
+        - Nếu có GEMINI_API_KEY, gọi Gemini chuẩn hóa lại tên riêng, thuật ngữ tiếng Anh bị phiên âm
+          kiểu tiếng Việt (VD: 'Háp P.Tri' -> 'Happy Tree', 'Mít Thĩ' -> 'Ms. Thủy') và lỗi chính tả nhẹ,
+          nhưng BẮT BUỘC bảo toàn 100% từ đệm ('à', 'ờ', 'ừm', 'kiểu như', 'thì là', ...) và số lượng câu.
+        - Nếu không có API key hoặc lỗi mạng, giữ nguyên 100% kết quả gốc từ PhoWhisper-FAD.
+        """
+        eff_key = api_key or os.getenv("GEMINI_API_KEY")
+        if not eff_key or not isinstance(asr_res, dict):
+            return asr_res
+        raw_segments = asr_res.get("segments", [])
+        if not raw_segments:
+            return asr_res
+        try:
+            import urllib.request
+
+            seg_texts = [str(s.get("text", "")).strip() for s in raw_segments]
+            model_id = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={eff_key}"
+            prompt = (
+                "Bạn là chuyên gia hiệu đính bản bóc băng (ASR Post-Correction) tiếng Việt có chèn tiếng Anh (code-switching) "
+                "từ mô hình PhoWhisper-FAD.\n"
+                "NHIỆM VỤ:\n"
+                "1. CHỈ sửa các từ tiếng Anh, thuật ngữ công nghệ/kinh doanh, tên riêng hoặc thương hiệu bị phiên âm thành tiếng Việt "
+                "(ví dụ: 'Háp P.Tri' -> 'Happy Tree', 'hát bi lai' -> 'Happy Life', 'Mít Thĩ' -> 'Ms. Thủy', 'rì ắc' -> 'React', 'pây thần' -> 'Python') "
+                "và các lỗi đồng âm tiếng Việt quá rõ ràng do nói nhanh.\n"
+                "2. TUYỆT ĐỐI GIỮ NGUYÊN 100% mọi từ đệm, từ ngập ngừng ('à', 'ờ', 'ừm', 'ừ', 'ờm', 'kiểu như', 'thì là', 'nói chung là', 'dạ') "
+                "ở đúng vị trí gốc. KHÔNG ĐƯỢC XÓA hay làm mượt lời nói.\n"
+                f"3. Phải trả về ĐÚNG {len(seg_texts)} phần tử tương ứng trong mảng JSON theo định dạng duy nhất sau (không giải thích):\n"
+                '{"segments": ["đoạn 1 đã sửa", "đoạn 2 đã sửa"]}\n\n'
+                f"Dữ liệu đầu vào:\n{json.dumps({'segments': seg_texts}, ensure_ascii=False)}"
+            )
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.1, "maxOutputTokens": 2048},
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                res_body = json.loads(resp.read().decode("utf-8"))
+                raw_out = res_body["candidates"][0]["content"]["parts"][0]["text"].strip()
+                if raw_out.startswith("```json"):
+                    raw_out = raw_out[7:]
+                if raw_out.startswith("```"):
+                    raw_out = raw_out[3:]
+                if raw_out.endswith("```"):
+                    raw_out = raw_out[:-3]
+                parsed = json.loads(raw_out.strip())
+
+            corrected_texts = parsed.get("segments", [])
+            if not isinstance(corrected_texts, list) or len(corrected_texts) != len(raw_segments):
+                return asr_res
+
+            new_segments = []
+            for orig_seg, corr_txt in zip(raw_segments, corrected_texts):
+                clean_txt = str(corr_txt).strip() or str(orig_seg.get("text", "")).strip()
+                new_segments.append({
+                    "start_sec": orig_seg["start_sec"],
+                    "end_sec": orig_seg["end_sec"],
+                    "text": clean_txt,
+                })
+
+            new_full_transcript = " ".join(s["text"] for s in new_segments).strip()
+            if not new_full_transcript:
+                return asr_res
+
+            whitespace_units = len(re.findall(r"\S+", re.sub(r"[,\.\!\?\;\:\"\(\)\[\]\-]+", " ", new_full_transcript)))
+            updated = dict(asr_res)
+            updated["raw_transcript_verbatim"] = asr_res.get("transcript_verbatim", "")
+            updated["transcript_verbatim"] = new_full_transcript
+            updated["segments"] = new_segments
+            updated["whitespace_unit_count"] = max(whitespace_units, 1)
+            updated["code_switching_corrected"] = True
+            updated["source"] = f"{asr_res.get('source', 'phowhisper_fad_asr')}+gemini_cs_post"
+            # Bảo toàn 100% filler_events và số đếm từ đệm gốc đo bởi PhoWhisper-FAD
+            return updated
+        except Exception as e:
+            print(f"[!] Hybrid Code-Switching Post-Correction bỏ qua ({e}), giữ nguyên transcript PhoWhisper.")
+            return asr_res
+
     def process_audio(self, wav_path, gemini_api_key=None):
         audio, sr = sf.read(wav_path, dtype='float32')
         if len(audio.shape) > 1:
@@ -904,7 +989,9 @@ class AudioFeatureExtractor65D:
         voiced_minutes = max(minutes * (1.0 - pause_ratio), 0.15)
 
         asr_res = self._transcribe_chunks_if_enabled(audio, sr)
-        if not asr_res:
+        if asr_res:
+            asr_res = self._post_correct_code_switching_with_gemini(asr_res, api_key=gemini_api_key)
+        else:
             asr_res = self._transcribe_with_gemini_if_available(wav_path, duration_sec, api_key=gemini_api_key)
         if asr_res and asr_res["whitespace_unit_count"] > 3:
             whitespace_wpm = float(np.clip(asr_res["whitespace_unit_count"] / minutes, 60.0, 210.0))
