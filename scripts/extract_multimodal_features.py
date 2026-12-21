@@ -541,12 +541,20 @@ class AudioFeatureExtractor65D:
             if os.path.exists(os.path.join(fad_dir, "phowhisper_fad_trainable.pt")):
                 try:
                     from phowhisper_fad_model import PhoWhisperFAD
-                    self.asr_model = PhoWhisperFAD.load_fad_weights(fad_dir, map_location=self.asr_device)
+                    use_int8 = (
+                        self.asr_device == "cpu"
+                        and os.getenv("ASR_QUANTIZE_INT8", "false").lower() in ("1", "true", "yes")
+                    )
+                    self.asr_model = PhoWhisperFAD.load_fad_weights(
+                        fad_dir,
+                        map_location=self.asr_device,
+                        quantize_int8=use_int8,
+                    )
                     self.asr_processor = WhisperProcessor.from_pretrained(fad_dir)
                     self.asr_source = "phowhisper_fad_asr"
                     self.asr_model.to(self.asr_device)
                     self.asr_model.eval()
-                    print(f"[AI Audio] Đã nạp PhoWhisper-FAD từ {fad_dir} ({self.asr_device})")
+                    print(f"[AI Audio] Đã nạp PhoWhisper-FAD từ {fad_dir} ({self.asr_device}, int8={use_int8})")
                     return
                 except Exception as fad_err:
                     print(f"[!] Không thể nạp PhoWhisper-FAD ({fad_err}), fallback sang PhoWhisper LoRA...")

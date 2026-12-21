@@ -27,6 +27,7 @@
 """
 
 import os
+import gc
 import json
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -182,22 +183,32 @@ class PhoWhisperFAD(WhisperForConditionalGeneration):
         aux_hidden_dim: int = 256,
     ) -> "PhoWhisperFAD":
         """
-        Nạp trọng số nền từ vinai/PhoWhisper-small, gắn 2 khối mới tự thiết kế
-        (AHG-Block + AuxFillerDetectionHead) và áp dụng chiến lược Đóng băng chọn lọc.
+        Nạp trọng số nền từ vinai/PhoWhisper-small (Zero-Copy để giảm ~1GB Peak RAM),
+        gắn 2 khối mới tự thiết kế (AHG-Block + AuxFillerDetectionHead) và áp dụng Đóng băng chọn lọc.
         """
-        base = WhisperForConditionalGeneration.from_pretrained(base_model_name)
-        fad_model = cls(base.config, unfreeze_top_n=unfreeze_top_n, aux_hidden_dim=aux_hidden_dim)
+        base = WhisperForConditionalGeneration.from_pretrained(
+            base_model_name,
+            low_cpu_mem_usage=True,
+        )
+        # Khởi tạo khung PhoWhisperFAD trên meta device (0 byte RAM) rồi gắn trực tiếp trọng số từ base (Zero-Copy)
+        with torch.device("meta"):
+            fad_model = cls(base.config, unfreeze_top_n=unfreeze_top_n, aux_hidden_dim=aux_hidden_dim)
 
-        # Chép toàn bộ trọng số gốc của PhoWhisper-small vào kiến trúc mới
-        fad_model.model.encoder.base_encoder.load_state_dict(base.model.encoder.state_dict())
-        fad_model.model.decoder.load_state_dict(base.model.decoder.state_dict())
-        fad_model.proj_out.load_state_dict(base.proj_out.state_dict())
+        d_model = base.config.d_model
+        fad_model.model.encoder.base_encoder = base.model.encoder
+        fad_model.model.encoder.ahg_block = MultiScaleHesitationGate(d_model=d_model, dropout=0.1)
+        fad_model.model.decoder = base.model.decoder
+        fad_model.proj_out = base.proj_out
+        fad_model.aux_filler_head = AuxFillerDetectionHead(d_model=d_model, hidden_dim=aux_hidden_dim, dropout=0.2)
 
         fad_model.config.forced_decoder_ids = None
         fad_model.config.suppress_tokens = []
         fad_model.generation_config = base.generation_config
         fad_model.generation_config.forced_decoder_ids = None
         fad_model.generation_config.suppress_tokens = []
+
+        del base
+        gc.collect()
 
         fad_model.apply_selective_freezing(unfreeze_top_n=unfreeze_top_n)
         return fad_model
@@ -391,6 +402,7 @@ class PhoWhisperFAD(WhisperForConditionalGeneration):
         save_dir: str,
         base_model_name: str = "vinai/PhoWhisper-small",
         map_location: str = "cpu",
+        quantize_int8: bool = False,
     ) -> "PhoWhisperFAD":
         cfg_path = os.path.join(save_dir, "fad_config.json")
         unfreeze_top_n, aux_hidden_dim = 2, 256
@@ -409,8 +421,20 @@ class PhoWhisperFAD(WhisperForConditionalGeneration):
         ckpt_path = os.path.join(save_dir, "phowhisper_fad_trainable.pt")
         state = torch.load(ckpt_path, map_location=map_location)
         missing, unexpected = model.load_state_dict(state, strict=False)
+        del state
+        gc.collect()
         if unexpected:
             print(f"[WARN] Unexpected keys khi nạp PhoWhisper-FAD: {unexpected[:5]}")
+
+        if quantize_int8 and str(map_location) == "cpu":
+            try:
+                model = torch.ao.quantization.quantize_dynamic(
+                    model, {nn.Linear}, dtype=torch.qint8
+                )
+                gc.collect()
+                print("[AI Audio] Đã kích hoạt Dynamic INT8 Quantization cho PhoWhisper-FAD (tiết kiệm ~60% RAM CPU).")
+            except Exception as q_err:
+                print(f"[WARN] Không thể lượng tử hóa INT8 ({q_err}), giữ nguyên FP32.")
         return model
 
 

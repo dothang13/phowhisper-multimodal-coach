@@ -65,15 +65,16 @@ async def lifespan(app: FastAPI):
     except Exception as ex:
         logger.warning(f"Startup job recovery skipped: {ex}")
 
-    # Pre-warm AI Engine in worker thread to prevent latency on first request
-    def _warmup():
-        try:
-            from app.services.ai_engine_service import get_ai_engine
-            get_ai_engine()
-        except Exception as ex:
-            logger.warning(f"AI Engine warm-up skipped or deferred: {ex}")
+    # Optional pre-warm AI Engine (tắt mặc định để tránh spike RAM lúc boot trên máy chủ RAM thấp)
+    if settings.AI_WARMUP_ON_STARTUP:
+        def _warmup():
+            try:
+                from app.services.ai_engine_service import get_ai_engine
+                get_ai_engine()
+            except Exception as ex:
+                logger.warning(f"AI Engine warm-up skipped or deferred: {ex}")
 
-    asyncio.create_task(asyncio.to_thread(_warmup))
+        asyncio.create_task(asyncio.to_thread(_warmup))
 
     yield
     # Shutdown
