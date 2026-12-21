@@ -43,7 +43,10 @@ services:
       - WEIGHTS_DIR=/app/weights
       - SCRIPTS_DIR=/app/scripts
       - ENABLE_ASR=${ENABLE_ASR:-true}
+      - ASR_QUANTIZE_INT8=${ASR_QUANTIZE_INT8:-false}
+      - AI_WARMUP_ON_STARTUP=${AI_WARMUP_ON_STARTUP:-false}
       - AI_SAMPLE_FPS=${AI_SAMPLE_FPS:-1.5}
+      - HF_TOKEN=${HF_TOKEN:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
     ports:
@@ -54,6 +57,7 @@ services:
       - ./backend/tests:/app/tests
       - ./weights:/app/weights:ro
       - ./scripts:/app/scripts:ro
+      - hf_cache:/root/.cache/huggingface
     depends_on:
       db:
         condition: service_healthy
@@ -75,3 +79,4 @@ services:
 
 volumes:
   postgres_data:
+  hf_cache:
